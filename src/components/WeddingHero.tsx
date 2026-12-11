@@ -265,7 +265,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
       id="invitation"
       ref={cardRef}
       style={{ perspective: '1200px' }}
-      className={`relative transition-opacity duration-300 ${
+      className={`relative ${
         stage === 'envelope' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
