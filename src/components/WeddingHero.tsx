@@ -82,22 +82,13 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
         opacity: 0,
         display: 'none',
       });
-      gsap.fromTo(
-        cardRef.current,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: 0.55,
-          ease: 'power2.out',
-          onComplete: onArrivalComplete,
-        }
-      );
+      onArrivalComplete();
       return;
     }
 
-    // Initial pre-unfold states (starts already centered & full-opacity for zero handoff jump)
+    // Initial pre-unfold states (visible immediately underneath the crossfading envelope overlay)
     gsap.set(cardRef.current, {
-      scale: 1,
+      scale: 0.99,
       y: 0,
       opacity: 1,
     });
@@ -134,28 +125,28 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
     });
     timelineRef.current = tl;
 
-    // PHASE 1 — CARD COMES FORWARD (0.0s – 0.85s)
+    // PHASE 1 — CARD COMES FORWARD (0.0s – 0.55s)
     tl.to(
       cardRef.current,
       {
         scale: 1,
         y: 0,
         opacity: 1,
-        duration: 0.85,
-        ease: 'power2.out',
+        duration: 0.55,
+        ease: 'power3.out',
       },
       0
     );
 
-    // PHASE 2 — FULL INVITATION UNFOLDING (0.75s – 2.2s)
+    // PHASE 2 — FULL INVITATION UNFOLDING (0.28s – 1.65s)
     tl.to(
       frameRef.current,
       {
         clipPath: 'inset(0% 0% 0% 0%)',
-        duration: 1.4,
-        ease: 'power2.inOut',
+        duration: 1.32,
+        ease: 'power3.inOut',
       },
-      0.75
+      0.28
     );
 
     tl.to(
@@ -163,11 +154,11 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
       {
         rotateX: 88,
         opacity: 0,
-        duration: 1.25,
-        ease: 'power2.inOut',
+        duration: 1.18,
+        ease: 'power3.inOut',
         transformOrigin: 'bottom center',
       },
-      0.75
+      0.28
     );
 
     tl.to(
@@ -175,16 +166,16 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
       {
         rotateX: -88,
         opacity: 0,
-        duration: 1.25,
-        ease: 'power2.inOut',
+        duration: 1.18,
+        ease: 'power3.inOut',
         transformOrigin: 'top center',
       },
-      0.75
+      0.28
     );
 
-    tl.set([topFoldRef.current, bottomFoldRef.current], { display: 'none' }, 2.05);
+    tl.set([topFoldRef.current, bottomFoldRef.current], { display: 'none' }, 1.52);
 
-    // PHASE 3 — FLORAL REVEAL (1.95s – 3.15s)
+    // PHASE 3 — FLORAL REVEAL (1.42s – 2.55s)
     tl.to(
       [floralTopRef.current, floralBottomRef.current],
       {
@@ -192,22 +183,22 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
         x: 0,
         y: 0,
         scale: 1,
-        duration: 1.15,
+        duration: 1.1,
         ease: 'power2.out',
       },
-      1.95
+      1.42
     );
 
-    // PHASE 4 — SEQUENCED TYPOGRAPHY REVEAL (2.35s – 4.75s)
+    // PHASE 4 — SEQUENCED TYPOGRAPHY REVEAL (1.8s – 4.15s)
     tl.to(
       monogramRef.current,
-      { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
-      2.35
+      { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
+      1.8
     )
       .to(
         familyIntroRef.current,
-        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
-        2.55
+        { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
+        2.0
       )
       .to(
         partner1Ref.current,
@@ -215,15 +206,15 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
           opacity: 1,
           y: 0,
           letterSpacing: '0.12em',
-          duration: 0.85,
+          duration: 0.8,
           ease: 'power2.out',
         },
-        2.85
+        2.28
       )
       .to(
         ampRef.current,
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' },
-        3.15
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+        2.55
       )
       .to(
         partner2Ref.current,
@@ -231,37 +222,37 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
           opacity: 1,
           y: 0,
           letterSpacing: '0.12em',
-          duration: 0.85,
+          duration: 0.8,
           ease: 'power2.out',
         },
-        3.38
+        2.78
       )
       .to(
         inviteLineRef.current,
-        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
-        3.75
+        { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
+        3.12
       )
       .to(
         dividerRef.current,
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' },
-        3.95
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+        3.32
       )
       .to(
         dateVenueRef.current,
-        { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' },
-        4.15
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        3.5
       )
       .to(
         quoteRef.current,
-        { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' },
-        4.4
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
+        3.75
       );
 
-    // PHASE 5 — TRANSITION INTO MAIN WEBSITE & ARRIVAL (4.9s – 5.65s)
+    // PHASE 5 — TRANSITION INTO MAIN WEBSITE & ARRIVAL (4.15s – 4.85s)
     tl.to(
       scrollHintRef.current,
-      { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
-      4.9
+      { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
+      4.15
     );
 
     return () => {
@@ -274,7 +265,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
       id="invitation"
       ref={cardRef}
       style={{ perspective: '1200px' }}
-      className={`relative transition-opacity duration-300 ${
+      className={`relative ${
         stage === 'envelope' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

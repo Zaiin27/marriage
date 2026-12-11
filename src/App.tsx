@@ -22,9 +22,15 @@ const NAV_LINKS = [
 
 export function App() {
   const [stage, setStage] = useState<ExperienceStage>('envelope');
+  const [showEnvelope, setShowEnvelope] = useState(true);
+
+  const handleEnvelopeHandoffStart = useCallback(() => {
+    setStage('unfolding');
+  }, []);
 
   const handleEnvelopeComplete = useCallback(() => {
-    setStage('unfolding');
+    setShowEnvelope(false);
+    setStage((prev) => (prev === 'envelope' ? 'unfolding' : prev));
   }, []);
 
   const handleArrivalComplete = useCallback(() => {
@@ -33,6 +39,7 @@ export function App() {
 
   const handleReplayEnvelope = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowEnvelope(true);
     setStage('envelope');
   };
 
@@ -41,11 +48,12 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       {/* Screen 1: Interactive 3D Terracotta Envelope */}
-      {stage === 'envelope' && (
+      {showEnvelope && (
         <EnvelopeOpening
           coupleInitials={weddingConfig.coupleNames.initials}
           partner1={weddingConfig.coupleNames.partner1}
           partner2={weddingConfig.coupleNames.partner2}
+          onHandoffStart={handleEnvelopeHandoffStart}
           onOpenComplete={handleEnvelopeComplete}
         />
       )}
