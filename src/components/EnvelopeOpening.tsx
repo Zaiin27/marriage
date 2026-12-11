@@ -237,6 +237,12 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
 
   const handleSealHover = (hovering: boolean) => {
     if (isOpening) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     gsap.to(sealRef.current, {
       scale: hovering ? 1.06 : 1,
       duration: 0.35,
