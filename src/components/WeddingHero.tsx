@@ -82,24 +82,15 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
         opacity: 0,
         display: 'none',
       });
-      gsap.fromTo(
-        cardRef.current,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: 0.55,
-          ease: 'power2.out',
-          onComplete: onArrivalComplete,
-        }
-      );
+      onArrivalComplete();
       return;
     }
 
-    // Initial pre-unfold states (starts subtly scaled & transparent for seamless handoff)
+    // Initial pre-unfold states (visible immediately underneath the crossfading envelope overlay)
     gsap.set(cardRef.current, {
-      scale: 0.97,
-      y: 10,
-      opacity: 0,
+      scale: 0.99,
+      y: 0,
+      opacity: 1,
     });
     gsap.set(frameRef.current, {
       clipPath: 'inset(18% 0% 18% 0%)',

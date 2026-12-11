@@ -7,6 +7,7 @@ interface EnvelopeOpeningProps {
   coupleInitials: string;
   partner1: string;
   partner2: string;
+  onHandoffStart?: () => void;
   onOpenComplete: () => void;
 }
 
@@ -58,6 +59,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
   coupleInitials,
   partner1,
   partner2,
+  onHandoffStart,
   onOpenComplete,
 }) => {
   const [isOpening, setIsOpening] = useState(false);
@@ -197,13 +199,14 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
 
       idleTweensRef.current = [floatTween, shadowTween, idleShine, ...dustTweens];
 
-      // Smooth pointer-driven 3D tilt (desktop)
+      // Smooth pointer-driven 3D tilt (desktop) — use canonical GSAP rotationX/Y for quickTo
       if (tiltStageRef.current) {
-        quickTiltXRef.current = gsap.quickTo(tiltStageRef.current, 'rotateX', {
+        gsap.set(tiltStageRef.current, { rotationX: 0, rotationY: 0 });
+        quickTiltXRef.current = gsap.quickTo(tiltStageRef.current, 'rotationX', {
           duration: 0.55,
           ease: 'power3.out',
         });
-        quickTiltYRef.current = gsap.quickTo(tiltStageRef.current, 'rotateY', {
+        quickTiltYRef.current = gsap.quickTo(tiltStageRef.current, 'rotationY', {
           duration: 0.55,
           ease: 'power3.out',
         });
@@ -271,6 +274,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
+      onHandoffStart?.();
       gsap.to(containerRef.current, {
         opacity: 0,
         duration: 0.45,
@@ -306,7 +310,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
     );
     tl.to(
       tiltStageRef.current,
-      { rotateY: 0, rotateX: 3.5, scale: 0.975, duration: 0.22, ease: 'power2.out' },
+      { rotationY: 0, rotationX: 3.5, scale: 0.975, duration: 0.22, ease: 'power2.out' },
       0
     );
 
@@ -429,7 +433,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       tiltStageRef.current,
       {
         scale: 0.96,
-        rotateX: 10,
+        rotationX: 10,
         y: 68,
         duration: 0.9,
         ease: 'power2.inOut',
@@ -559,19 +563,19 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       tiltStageRef.current,
       {
         scale: 1,
-        rotateX: 2,
-        y: 10,
+        rotationX: 2,
+        y: 28,
         duration: 1.25,
         ease: 'power2.out',
       },
       1.6
     );
 
-    // Invitation card glides smoothly upward out of the pocket (stays cleanly behind front pocket in Z)
+    // Invitation card glides smoothly upward out of the pocket (kept within viewport bounds)
     tl.to(
       cardRef.current,
       {
-        yPercent: -30,
+        yPercent: -18,
         scale: 1.02,
         duration: 1.35,
         ease: 'power3.out',
@@ -583,7 +587,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
     tl.to(
       envelopeShell,
       {
-        y: 122,
+        y: 138,
         duration: 1.35,
         ease: 'power3.out',
       },
@@ -664,6 +668,11 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       },
       2.92
     );
+
+    // Smoothly begin hero reveal underneath as the overlay crossfades out (zero blank gap)
+    if (onHandoffStart) {
+      tl.call(onHandoffStart, undefined, 3.68);
+    }
 
     // Smooth crossfade out into WeddingHero
     tl.to(
