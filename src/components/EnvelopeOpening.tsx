@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import bismillahImage from '../assets/bismillah.png';
 import { FloralDecoration } from './FloralDecoration';
 import { WaxSeal } from './WaxSeal';
 
@@ -81,7 +82,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
 
       // card content starts hidden — revealed after the card leaves the envelope
       gsap.set(q('[data-fade]'), { opacity: 0, y: 12 });
-      gsap.set(q('[data-ink]'), { clipPath: 'inset(0 100% 0 0)' });
+      gsap.set(q('[data-ink]'), { clipPath: 'inset(0 0 0 100%)' });
       gsap.set(q('[data-line="t"]'), { scaleX: 0, transformOrigin: '0% 50%' });
       gsap.set(q('[data-line="r"]'), { scaleY: 0, transformOrigin: '50% 0%' });
       gsap.set(q('[data-line="b"]'), { scaleX: 0, transformOrigin: '100% 50%' });
@@ -388,7 +389,12 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
     // card is now fully clear of the pocket → safe to bring it to the very front
     tl.set(cardRef.current, { zIndex: 80 }, 3.75);
 
-    /* ───────── ACT 4 · The card is written (2.4 → 4.4s) ───────── */
+    const calligraphyRevealStart = 3.95;
+    const calligraphyRevealDuration = 1.25;
+    const invitationTransitionDelay =
+      calligraphyRevealStart + calligraphyRevealDuration - 3.45;
+
+    /* ───────── ACT 4 · The card is written (2.4 → 5.2s) ───────── */
     // gold frame draws itself, clockwise
     tl.to(q('[data-line="t"]'), { scaleX: 1, duration: 0.55, ease: 'none' }, 2.3);
     tl.to(q('[data-line="r"]'), { scaleY: 1, duration: 0.6, ease: 'none' }, 2.85);
@@ -405,14 +411,19 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
     // ornament divider grows from the centre
     tl.to(q('[data-gem]'), { scale: 1, duration: 0.6, ease: 'back.out(2.5)' }, 3.6);
     tl.to(q('[data-dline]'), { scaleX: 1, duration: 0.7, ease: 'power2.out' }, 3.7);
-    // names are "inked" from left to right
+    // Calligraphy reveals from right to left after the card clears the envelope.
     tl.to(
       q('[data-ink]'),
-      { clipPath: 'inset(0 0% 0 0)', duration: 1.0, ease: 'power2.inOut', stagger: 0.4 },
-      2.8
+      {
+        clipPath: 'inset(0 0 0 0%)',
+        duration: calligraphyRevealDuration,
+        ease: 'power2.inOut',
+        stagger: 0.4,
+      },
+      calligraphyRevealStart
     );
 
-    /* ───────── ACT 5 · The card grows into the invitation (3.5 → 5.4s) ───────── */
+    /* ───────── ACT 5 · The card grows into the invitation ───────── */
     const heroEl = document.getElementById('invitation');
     const heroRect = heroEl?.getBoundingClientRect();
 
@@ -441,10 +452,18 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       tl.to(
         q('[data-content]'),
         { opacity: 0, y: -10, duration: 0.5, ease: 'power2.in' },
-        3.45
+        3.45 + invitationTransitionDelay
       );
-      tl.to(q('[data-card-deco]'), { opacity: 0, duration: 0.5, ease: 'power1.in' }, 3.5);
-      tl.to(cardShadowRef.current, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 3.5);
+      tl.to(
+        q('[data-card-deco]'),
+        { opacity: 0, duration: 0.5, ease: 'power1.in' },
+        3.5 + invitationTransitionDelay
+      );
+      tl.to(
+        cardShadowRef.current,
+        { opacity: 0, duration: 0.6, ease: 'power2.out' },
+        3.5 + invitationTransitionDelay
+      );
 
       // 2) swap: morph paper appears exactly on top of the envelope card
       tl.call(
@@ -461,7 +480,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
           gsap.set(cardRef.current, { opacity: 0 });
         },
         undefined,
-        3.95
+        3.95 + invitationTransitionDelay
       );
 
       // 3) grow into the hero position, with a soft overshoot and a light sweep
@@ -475,22 +494,30 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
           duration: 1.35,
           ease: 'back.out(1.05)',
         },
-        4.0
+        4.0 + invitationTransitionDelay
       );
       tl.fromTo(
         q('[data-morph-shine]'),
         { xPercent: -130, opacity: 0 },
         { xPercent: 330, opacity: 0.85, duration: 1.1, ease: 'power1.inOut', immediateRender: false },
-        4.15
+        4.15 + invitationTransitionDelay
       );
 
       // 4) page background melts in underneath
-      tl.to(bgRef.current, { opacity: 0, duration: 1.0, ease: 'power1.inOut' }, 4.4);
+      tl.to(
+        bgRef.current,
+        { opacity: 0, duration: 1.0, ease: 'power1.inOut' },
+        4.4 + invitationTransitionDelay
+      );
     } else {
       // fallback (no hero on the page): settle in place and crossfade out
       tl.to(rigRef.current, { scale: 1, y: 0, duration: 1.1, ease: 'power3.inOut' }, 3.8);
       tl.to(cardRef.current, { yPercent: 0, duration: 1.1, ease: 'power3.inOut' }, 3.8);
-      tl.to(containerRef.current, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 5.2);
+      tl.to(
+        containerRef.current,
+        { opacity: 0, duration: 0.5, ease: 'power2.out' },
+        5.7
+      );
     }
   };
 
@@ -634,24 +661,16 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                 {eyebrow}
               </p>
 
-              <p
+              <div
                 data-ink
-                className="relative z-10 mx-auto block w-fit max-w-full break-words font-display text-[clamp(1.35rem,6.5vw,1.8rem)] tracking-[0.06em] text-[#47352E] uppercase"
+                className="relative z-10 mx-auto my-2 flex w-full max-w-[240px] items-center justify-center"
               >
-                {partner1}
-              </p>
-              <span
-                data-fade
-                className="relative z-10 font-display italic text-xl text-[#B84F2B] my-1"
-              >
-                &amp;
-              </span>
-              <p
-                data-ink
-                className="relative z-10 mx-auto block w-fit max-w-full break-words font-display text-[clamp(1.35rem,6.5vw,1.8rem)] tracking-[0.06em] text-[#47352E] uppercase"
-              >
-                {partner2}
-              </p>
+                <img
+                  src={bismillahImage}
+                  alt="Bismillah calligraphy"
+                  className="block h-auto w-full max-w-[230px] object-contain"
+                />
+              </div>
 
               {/* ornament divider */}
               <div className="relative z-10 mt-5 mb-3 flex items-center gap-2">
