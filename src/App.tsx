@@ -6,25 +6,28 @@ import { WeddingHero, type ExperienceStage } from './components/WeddingHero';
 import { Countdown } from './components/Countdown';
 import { WeddingTimeline } from './components/WeddingTimeline';
 import { VenueDetails } from './components/VenueDetails';
-import { DressCode } from './components/DressCode';
 import { WeddingGallery } from './components/WeddingGallery';
 import { RSVPForm } from './components/RSVPForm';
 import { ClosingSection } from './components/ClosingSection';
-import { MusicPlayer } from './components/MusicPlayer';
+import { MusicPlayer, START_BACKGROUND_MUSIC_EVENT } from './components/MusicPlayer';
 
-const NAV_LINKS = [
-  { href: '#invitation', label: 'Invite' },
-  { href: '#timeline', label: 'Timeline' },
-  { href: '#venue', label: 'Details' },
-  { href: '#gallery', label: 'Gallery' },
-  { href: '#rsvp', label: 'RSVP' },
-];
+// const NAV_LINKS = [
+//   { href: '#invitation', label: 'Invite' },
+//   { href: '#timeline', label: 'Timeline' },
+//   { href: '#venue', label: 'Details' },
+//   { href: '#gallery', label: 'Gallery' },
+//   { href: '#rsvp', label: 'RSVP' },
+// ];
 
 export function App() {
   const [stage, setStage] = useState<ExperienceStage>('envelope');
 
   const handleEnvelopeComplete = useCallback(() => {
     setStage('unfolding');
+  }, []);
+
+  const handleEnvelopeOpenStart = useCallback(() => {
+    window.dispatchEvent(new Event(START_BACKGROUND_MUSIC_EVENT));
   }, []);
 
   const handleArrivalComplete = useCallback(() => {
@@ -46,6 +49,9 @@ export function App() {
           coupleInitials={weddingConfig.coupleNames.initials}
           partner1={weddingConfig.coupleNames.partner1}
           partner2={weddingConfig.coupleNames.partner2}
+          onOpenStart={handleEnvelopeOpenStart}
+          eyebrow={weddingConfig.familyIntro}
+          subtitle={weddingConfig.invitationLine}
           onOpenComplete={handleEnvelopeComplete}
         />
       )}
@@ -62,7 +68,7 @@ export function App() {
       >
         <div className="mx-auto w-full max-w-[430px]">
           {/* Minimal Stationery Section Index (reserved space to prevent layout shift) */}
-          <nav
+          {/* <nav
             aria-label="Invitation sections"
             aria-hidden={!isArrived}
             className={`mb-4 flex items-center justify-center gap-3 sm:gap-4 rounded-full border border-[#D5C0A0]/70 bg-[#FFF9F1]/85 px-4 py-2 backdrop-blur-sm shadow-xs transition-opacity duration-700 ${
@@ -79,7 +85,7 @@ export function App() {
                 {link.label}
               </a>
             ))}
-          </nav>
+          </nav> */}
 
           {/* Stacked Luxury Stationery Suite */}
           <main className="space-y-6 sm:space-y-8">
@@ -94,13 +100,14 @@ export function App() {
                 isArrived ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
-              <Countdown targetDate={weddingConfig.weddingDate} />
+              <Countdown
+                targetDate={weddingConfig.weddingDate}
+                dateTimeLabel={`${weddingConfig.displayDate.dayOfWeek}, ${weddingConfig.displayDate.dateText} · ${weddingConfig.displayDate.timeText}`}
+              />
 
               <WeddingTimeline events={weddingConfig.events} />
 
               <VenueDetails venue={weddingConfig.venue} />
-
-              <DressCode dressCode={weddingConfig.dressCode} />
 
               <WeddingGallery items={weddingConfig.gallery} />
 
@@ -117,13 +124,11 @@ export function App() {
           </main>
         </div>
 
-        {/* Optional Background Music Control (initially OFF, shown on arrival) */}
-        {isArrived && (
-          <MusicPlayer
-            title={weddingConfig.music.title}
-            audioUrl={weddingConfig.music.audioUrl}
-          />
-        )}
+        <MusicPlayer
+          title={weddingConfig.music.title}
+          audioUrl={weddingConfig.music.audioUrl}
+          visible={isArrived}
+        />
       </div>
     </MotionConfig>
   );

@@ -36,7 +36,7 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
           <div className="overflow-hidden aspect-[16/10]">
             <img
               src={venue.image}
-              alt={`${venue.name} outdoor garden wedding reception`}
+              alt={`${venue.name} wedding hall interior`}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
@@ -46,13 +46,6 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
 
         {/* Location Details */}
         <div className="space-y-2">
-          <div className="inline-flex items-center justify-center gap-1.5 text-[#963C23]">
-            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="font-sans-clean text-[11px] tracking-[0.26em] uppercase font-medium">
-              LOCATION
-            </span>
-          </div>
-
           <h3 className="font-display text-2xl tracking-[0.1em] uppercase text-[#47352E] pt-1">
             {venue.name}
           </h3>

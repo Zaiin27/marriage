@@ -3,6 +3,7 @@ import { InvitationCard } from './InvitationCard';
 
 interface CountdownProps {
   targetDate: string;
+  dateTimeLabel: string;
 }
 
 interface TimeLeft {
@@ -22,7 +23,7 @@ function calculateTimeLeft(targetDate: string): TimeLeft {
   };
 }
 
-export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
+export const Countdown: React.FC<CountdownProps> = ({ targetDate, dateTimeLabel }) => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(targetDate));
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
         COUNTING DOWN TO FOREVER
       </p>
       <h2 className="font-editorial italic text-lg text-[#47352E]/85 mb-7">
-        Until we say &ldquo;I do&rdquo;
+        Until we celebrate together
       </h2>
 
       <div
@@ -68,6 +69,9 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate }) => {
           </div>
         ))}
       </div>
+      <p className="mt-5 font-sans-clean text-[10px] tracking-[0.16em] uppercase text-[#963C23]">
+        {dateTimeLabel}
+      </p>
     </InvitationCard>
   );
 };

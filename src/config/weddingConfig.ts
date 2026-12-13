@@ -1,7 +1,7 @@
-import venueGardenImg from '../assets/venue-garden.jpg';
-import gallery1Img from '../assets/gallery-1.jpg';
-import gallery2Img from '../assets/gallery-2.jpg';
-import gallery3Img from '../assets/gallery-3.jpg';
+import premierBanquetingImg from '../assets/premier-banqueting.webp';
+import couplePortraitImg from '../assets/couple-portrait.png';
+import coupleHandsImg from '../assets/couple-hands.png';
+import weddingSong from '../assets/leberch-soft-589816.mp3';
 
 export interface WeddingEvent {
   id: string;
@@ -64,11 +64,7 @@ export interface WeddingConfig {
     deadline: string;
     contactEmail: string;
     contactPhone: string;
-    mealOptions: string[];
-    /**
-     * Optional webhook or backend endpoint (e.g. Supabase Edge Function, Formspree, custom API).
-     * When empty, submissions are persisted locally in localStorage as a development fallback.
-     */
+    /** Google Apps Script deployment URL; its POST response must confirm success as JSON. */
     endpointUrl: string;
   };
   music: {
@@ -84,17 +80,17 @@ export interface WeddingConfig {
 
 export const weddingConfig: WeddingConfig = {
   coupleNames: {
-    partner1: 'Alicia',
-    partner2: 'David',
-    initials: 'A | D',
+    partner1: 'Ozair Aamir',
+    partner2: 'Syeda Waniya Shah',
+    initials: 'O | W',
   },
   familyIntro: 'TOGETHER WITH THEIR FAMILIES',
-  invitationLine: 'REQUEST THE PLEASURE OF YOUR COMPANY',
-  weddingDate: '2027-05-21T16:00:00',
+  invitationLine: 'Mr & Mrs Aamir Hameed cordially invite you for the reception ceremony',
+  weddingDate: '2027-03-29T14:00:00',
   displayDate: {
-    dayOfWeek: 'Saturday',
-    dateText: '21 May 2027',
-    timeText: 'At 4:00 PM',
+    dayOfWeek: 'Monday',
+    dateText: '29 March 2027',
+    timeText: 'At 2:00 PM',
   },
   blessingQuote: {
     text: '“Two souls with but a single thought, two hearts that beat as one.”',
@@ -102,56 +98,26 @@ export const weddingConfig: WeddingConfig = {
   },
   theme: 'terracotta',
   venue: {
-    name: 'Villa Venezia',
+    name: 'Premier Banqueting',
     addressLines: [
-      '1234 Cypress Grove Lane',
-      'Grass Valley, California',
-      'United States',
+      'Stoney Rock Ln',
+      'Leeds LS9 7TZ',
+      'United Kingdom',
     ],
-    dateTimeLabel: 'Saturday, 21 May 2027 · 4:00 PM',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Venezia+Grass+Valley+CA',
-    image: venueGardenImg,
+    dateTimeLabel: 'Monday, 29 March 2027 · 2:00 PM',
+    mapUrl: 'https://share.google/Hk36HnGVtPIknvMLj',
+    image: premierBanquetingImg,
   },
   events: [
     {
-      id: 'mehndi',
-      name: 'Mehndi',
-      date: 'Thursday, 19 May 2027',
-      time: '6:00 PM',
-      venue: 'The Courtyard Pavilion',
-      description: 'An evening of henna artistry, acoustic melodies, and warm spiced tea under the lanterns.',
-      dressCode: 'Warm Ochre, Peach & Champagne',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Venezia+Grass+Valley+CA',
-    },
-    {
-      id: 'nikah',
-      name: 'Nikah Ceremony',
-      date: 'Friday, 20 May 2027',
-      time: '4:30 PM',
-      venue: 'Olive Grove Terrace',
-      description: 'Sacred vows exchanged amidst sunlit olive trees, followed by rosewater refreshments.',
-      dressCode: 'Ivory, Champagne & Antique Gold',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Venezia+Grass+Valley+CA',
-    },
-    {
-      id: 'baraat',
-      name: 'Baraat & Reception',
-      date: 'Saturday, 21 May 2027',
-      time: '5:30 PM',
-      venue: 'Villa Venezia Gardens',
-      description: 'Joyful procession, garden aperitifs, and candlelit dinner beneath the pergola.',
-      dressCode: 'Terracotta, Dusty Rose & Formal',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Venezia+Grass+Valley+CA',
-    },
-    {
-      id: 'walima',
-      name: 'Walima Dinner',
-      date: 'Sunday, 22 May 2027',
-      time: '7:00 PM',
-      venue: 'The Grand Conservatory',
-      description: 'A heartfelt closing feast of gratitude, toasts, and celebration with loved ones.',
-      dressCode: 'Soft Ivory & Earth Tones',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Venezia+Grass+Valley+CA',
+      id: 'main-event',
+      name: 'Main Event',
+      date: 'Monday, 29 March 2027',
+      time: '2:00 PM',
+      venue: 'Premier Banqueting',
+      description:
+        'Join us at Premier Banqueting for an afternoon of love, laughter, and joyful celebration. We can’t wait to make beautiful memories with you.',
+      mapUrl: 'https://share.google/Hk36HnGVtPIknvMLj',
     },
   ],
   dressCode: {
@@ -168,48 +134,30 @@ export const weddingConfig: WeddingConfig = {
   },
   gallery: [
     {
-      id: 'courtyard-walk',
-      src: gallery1Img,
-      alt: 'Alicia and David walking hand in hand through a sunlit stone villa courtyard',
-      caption: 'Golden hour at the stone courtyard',
-      aspect: 'portrait',
-    },
-    {
-      id: 'garden-bouquet',
-      src: gallery2Img,
-      alt: 'Alicia and David laughing together in the garden with a peach and rust floral bouquet',
-      caption: 'Amongst the olive trees & garden roses',
-      aspect: 'portrait',
-    },
-    {
-      id: 'rings-stationery',
-      src: gallery3Img,
-      alt: 'Antique gold wedding bands resting on handmade cotton paper beside a terracotta wax seal',
-      caption: 'Heirloom details & handwritten vows',
-      aspect: 'portrait',
-    },
-    {
-      id: 'reception-table',
-      src: venueGardenImg,
-      alt: 'Candlelit outdoor villa reception table with white roses and linen',
-      caption: 'Where we will gather & dine together',
+      id: 'wedding-portrait',
+      src: couplePortraitImg,
+      alt: 'The couple together in their wedding attire',
+      caption: 'A moment together',
       aspect: 'landscape',
+    },
+    {
+      id: 'henna-rings',
+      src: coupleHandsImg,
+      alt: "The couple's henna-decorated hands and wedding rings",
+      caption: 'Little details, forever memories',
+      aspect: 'portrait',
     },
   ],
   rsvp: {
-    deadline: 'By May 1, 2027',
-    contactEmail: 'wedding@aliciaanddavid.com',
-    contactPhone: '(732) 555-0111',
-    mealOptions: [
-      'Herb-Crusted Sea Bass',
-      'Slow-Braised Beef Short Rib',
-      'Wild Mushroom Risotto (Vegetarian)',
-      'Roasted Harvest Plate (Vegan)',
-    ],
-    endpointUrl: '',
+    deadline: 'By March 15, 2027',
+    contactEmail: 'aamir.qazi@icloud.com',
+    contactPhone: '0736 8600 396',
+    endpointUrl:
+      'https://script.google.com/macros/s/AKfycbxmHriw7XSW02NMTpsqb3IqqRYXG76QVNZBjhcr-B3BRVd-4yOO2AYu1zGenHP8l2Bjpw/exec',
   },
   music: {
-    title: 'Serenade in F (Piano)',
+    title: 'Wedding Song',
+    audioUrl: weddingSong,
   },
   closingMessage: {
     headline: 'WE CAN’T WAIT TO CELEBRATE WITH YOU',

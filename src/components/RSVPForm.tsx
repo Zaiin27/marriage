@@ -15,24 +15,23 @@ interface RSVPSubmission {
   phone: string;
   attending: 'accept' | 'decline';
   guests: number;
-  meal: string;
   message: string;
   submittedAt: string;
 }
 
-const STORAGE_KEY = 'wedding_rsvp_submission_v1';
+const STORAGE_KEY = 'wedding_rsvp_submission_v2';
 
 export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
   const shouldReduceMotion = useReducedMotion();
   const formRef = useRef<HTMLFormElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const submitLockRef = useRef(false);
   const nameErrorId = useId();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState<'accept' | 'decline'>('accept');
   const [guests, setGuests] = useState(1);
-  const [meal, setMeal] = useState(rsvp.mealOptions[0] ?? '');
   const [message, setMessage] = useState('');
 
   const [nameInvalid, setNameInvalid] = useState(false);
@@ -75,7 +74,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (submitLockRef.current) return;
 
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -84,6 +83,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
       return;
     }
 
+    submitLockRef.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -92,24 +92,48 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
       phone: phone.trim(),
       attending,
       guests: attending === 'accept' ? guests : 0,
-      meal: attending === 'accept' ? meal : '',
       message: message.trim(),
       submittedAt: new Date().toISOString(),
     };
 
     try {
-      if (rsvp.endpointUrl) {
-        const res = await fetch(rsvp.endpointUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-          throw new Error('Could not record RSVP right now.');
-        }
-      } else {
-        // Clean development fallback with slight realistic network feel
-        await new Promise((resolve) => setTimeout(resolve, 450));
+      if (!rsvp.endpointUrl) {
+        throw new Error('The RSVP service is not configured. Please contact the couple directly.');
+      }
+
+      const res = await fetch(rsvp.endpointUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+
+      if (res.type === 'opaque') {
+        throw new Error('The RSVP service did not provide a readable confirmation.');
+      }
+      if (!res.ok) {
+        throw new Error(`The RSVP service returned an error (${res.status}).`);
+      }
+
+      let result: unknown;
+      try {
+        result = await res.json();
+      } catch {
+        throw new Error('The RSVP service returned an unreadable confirmation.');
+      }
+
+      const confirmation =
+        typeof result === 'object' && result !== null
+          ? (result as { success?: unknown; ok?: unknown; status?: unknown })
+          : null;
+      const accepted =
+        result === true ||
+        confirmation?.success === true ||
+        confirmation?.ok === true ||
+        confirmation?.status === 'success';
+
+      if (!accepted) {
+        throw new Error('The RSVP service did not confirm this response. Please try again later.');
       }
 
       try {
@@ -119,9 +143,16 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
       }
 
       setSubmittedRecord(payload);
-    } catch {
-      setSubmitError('Something went wrong sending your RSVP. Please try again.');
+    } catch (error) {
+      setSubmitError(
+        error instanceof TypeError
+          ? 'Could not read the RSVP service response. Check its access settings and CORS support, then try again.'
+          : error instanceof Error
+            ? error.message
+            : 'Could not connect to the RSVP service. Please try again.',
+      );
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -187,7 +218,6 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               setPhone(submittedRecord.phone);
               setAttending(submittedRecord.attending);
               setGuests(submittedRecord.guests || 1);
-              if (submittedRecord.meal) setMeal(submittedRecord.meal);
               setMessage(submittedRecord.message);
               setSubmittedRecord(null);
             }}
@@ -292,7 +322,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
             </div>
           </fieldset>
 
-          {/* Conditional Guest Count & Meal Preference */}
+          {/* Guest Count */}
           {attending === 'accept' && (
             <div className="grid grid-cols-1 gap-4">
               <div>
@@ -316,28 +346,6 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
                   ))}
                 </select>
               </div>
-
-              <div>
-                <label
-                  htmlFor="rsvp-meal"
-                  className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-1.5"
-                >
-                  Meal Preference <span className="text-[#47352E]/45">(Optional)</span>
-                </label>
-                <select
-                  id="rsvp-meal"
-                  name="meal"
-                  value={meal}
-                  onChange={(e) => setMeal(e.target.value)}
-                  className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] focus:outline-none focus:border-[#B84F2B]"
-                >
-                  {rsvp.mealOptions.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
           )}
 
@@ -353,7 +361,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               id="rsvp-message"
               name="message"
               rows={3}
-              placeholder="Dietary notes or a warm wish..."
+              placeholder="A warm wish for the couple..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] placeholder:text-[#47352E]/40 focus:outline-none focus:border-[#B84F2B] resize-none"

@@ -3,8 +3,11 @@ import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 
 interface MusicPlayerProps {
   title: string;
+  visible: boolean;
   audioUrl?: string;
 }
+
+export const START_BACKGROUND_MUSIC_EVENT = 'wedding-invitation:start-music';
 
 // Gentle F-major / D-minor romantic piano arpeggio frequencies (Hz)
 const PIANO_NOTES = [
@@ -14,7 +17,7 @@ const PIANO_NOTES = [
   196.0, 261.63, 329.63, 392.0, 349.23, 261.63, // Csus4 -> C
 ];
 
-export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, audioUrl }) => {
+export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, visible, audioUrl }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -82,36 +85,24 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, audioUrl }) => 
     oscOver.stop(now + 2.2);
   };
 
-  const togglePlay = async () => {
+  const startPlayback = async () => {
     if (audioUrl) {
       if (!audioRef.current) {
         audioRef.current = new Audio(audioUrl);
         audioRef.current.loop = true;
         audioRef.current.muted = isMuted;
       }
-      if (isPlaying) {
-        audioRef.current.pause();
+      if (!audioRef.current.paused) return;
+      try {
+        await audioRef.current.play();
+        setIsPlaying(true);
+      } catch {
         setIsPlaying(false);
-      } else {
-        try {
-          await audioRef.current.play();
-          setIsPlaying(true);
-        } catch {
-          setIsPlaying(false);
-        }
       }
       return;
     }
 
-    // Built-in Web Audio API gentle piano arpeggio
-    if (isPlaying) {
-      if (timerRef.current) {
-        window.clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-      setIsPlaying(false);
-      return;
-    }
+    if (timerRef.current !== null) return;
 
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!ctxRef.current) {
@@ -135,11 +126,47 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, audioUrl }) => 
     setIsPlaying(true);
   };
 
+  const stopPlayback = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setIsPlaying(false);
+  };
+
+  const togglePlay = async () => {
+    if (isPlaying) {
+      stopPlayback();
+      return;
+    }
+    await startPlayback();
+  };
+
+  useEffect(() => {
+    const startOnEnvelopeOpen = () => {
+      void startPlayback().catch(() => setIsPlaying(false));
+    };
+
+    window.addEventListener(START_BACKGROUND_MUSIC_EVENT, startOnEnvelopeOpen);
+
+    return () => {
+      window.removeEventListener(START_BACKGROUND_MUSIC_EVENT, startOnEnvelopeOpen);
+    };
+  }, [startPlayback]);
+
   return (
     <div
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-[#D5C0A0] bg-[#FFF9F1]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(71,53,46,0.16)] backdrop-blur-sm"
+      className={
+        visible
+          ? 'fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-[#D5C0A0] bg-[#FFF9F1]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(71,53,46,0.16)] backdrop-blur-sm'
+          : 'hidden'
+      }
       role="region"
       aria-label="Background music controls"
+      aria-hidden={!visible}
     >
       <Music className="w-3.5 h-3.5 text-[#B84F2B]" aria-hidden="true" />
       <span className="hidden sm:inline font-sans-clean text-[10px] tracking-[0.14em] uppercase text-[#47352E]/80 pr-1">

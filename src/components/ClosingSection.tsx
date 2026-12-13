@@ -41,10 +41,10 @@ export const ClosingSection: React.FC<ClosingSectionProps> = ({
           {config.closingMessage.headline}
         </h2>
 
-        <p className="mt-5 font-display text-3xl sm:text-4xl tracking-[0.12em] uppercase text-[#47352E]">
-          {config.coupleNames.partner1}{' '}
-          <span className="italic text-[#B84F2B]">&amp;</span>{' '}
-          {config.coupleNames.partner2}
+        <p className="mx-auto mt-5 max-w-[320px] break-words font-display text-[clamp(1.35rem,6vw,2rem)] leading-tight tracking-[0.06em] uppercase text-[#47352E]">
+          <span className="block">{config.coupleNames.partner1}</span>
+          <span className="my-1 block text-[0.85em] italic text-[#B84F2B]">&amp;</span>
+          <span className="block">{config.coupleNames.partner2}</span>
         </p>
 
         <p className="mt-4 max-w-[250px] mx-auto font-editorial italic text-sm text-[#47352E]/80 leading-relaxed">

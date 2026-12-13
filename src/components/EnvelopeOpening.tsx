@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FloralDecoration } from './FloralDecoration';
 import { WaxSeal } from './WaxSeal';
@@ -7,7 +7,12 @@ interface EnvelopeOpeningProps {
   coupleInitials: string;
   partner1: string;
   partner2: string;
+  onOpenStart: () => void;
   onOpenComplete: () => void;
+  /** Optional small line above the names */
+  eyebrow?: string;
+  /** Optional line under the names */
+  subtitle?: string;
 }
 
 const PETAL_ITEMS = [
@@ -18,56 +23,197 @@ const PETAL_ITEMS = [
   { left: '84%', delay: '0.5s', duration: '7.2s', size: 16, rotate: 28 },
 ];
 
+// Gold sparks that burst out when the wax seal breaks
+const SPARKS = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 + (i % 2 ? 0.2 : -0.1);
+  const dist = 55 + ((i * 37) % 60);
+  return { dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist, size: 3 + (i % 3) * 1.5 };
+});
+
+// Gold dust that drifts up out of the envelope as the card rises
+const DUST = Array.from({ length: 18 }, (_, i) => ({
+  left: 12 + ((i * 41) % 76),
+  rise: 150 + ((i * 53) % 190),
+  drift: ((i * 29) % 50) - 25,
+  size: 2 + (i % 4),
+}));
+
 export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
   coupleInitials,
   partner1,
   partner2,
+  onOpenStart,
   onOpenComplete,
+  eyebrow = 'Together with their families',
+  subtitle = 'invite you to celebrate their wedding',
 }) => {
   const [isOpening, setIsOpening] = useState(false);
   const [showPetals, setShowPetals] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const floatWrapperRef = useRef<HTMLDivElement>(null);
+  const rigRef = useRef<HTMLDivElement>(null);
   const backWallRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const sideFoldsRef = useRef<HTMLDivElement>(null);
   const frontPocketRef = useRef<HTMLDivElement>(null);
   const flapRef = useRef<HTMLDivElement>(null);
   const sealRef = useRef<HTMLDivElement>(null);
   const sealShineRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const hintRingRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLParagraphElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const idleRef = useRef<gsap.core.Tween[]>([]);
+  const introRef = useRef<gsap.core.Tween[]>([]);
+  const cardShadowRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const morphRef = useRef<HTMLDivElement>(null);
+  const stopParallaxRef = useRef<() => void>(() => {});
+
+  const monogram = coupleInitials.replace(/\s*\|\s*/, '&');
+
+  /* ---------- Initial hidden states + idle "tap me" hint ---------- */
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(containerRef);
+
+      // card content starts hidden — revealed after the card leaves the envelope
+      gsap.set(q('[data-fade]'), { opacity: 0, y: 12 });
+      gsap.set(q('[data-ink]'), { clipPath: 'inset(0 100% 0 0)' });
+      gsap.set(q('[data-line="t"]'), { scaleX: 0, transformOrigin: '0% 50%' });
+      gsap.set(q('[data-line="r"]'), { scaleY: 0, transformOrigin: '50% 0%' });
+      gsap.set(q('[data-line="b"]'), { scaleX: 0, transformOrigin: '100% 50%' });
+      gsap.set(q('[data-line="l"]'), { scaleY: 0, transformOrigin: '50% 100%' });
+
+      // effects
+      gsap.set(q('[data-spark]'), { opacity: 0 });
+      gsap.set([ringRef.current, hintRingRef.current], {
+        xPercent: -50,
+        yPercent: -50,
+        opacity: 0,
+      });
+      gsap.set(glowRef.current, { opacity: 0, scale: 0.85 });
+      gsap.set(cardShadowRef.current, { opacity: 0 });
+      gsap.set(morphRef.current, { autoAlpha: 0 });
+      gsap.set(q('[data-morph-shine]'), { opacity: 0 });
+      gsap.set(cardRef.current, { transformOrigin: '50% 100%' });
+      gsap.set(q('[data-dust]'), { opacity: 0 });
+      gsap.set(q('[data-medal]'), { scale: 0.6, rotate: -40 });
+      gsap.set(q('[data-dline="l"]'), { scaleX: 0, transformOrigin: '100% 50%' });
+      gsap.set(q('[data-dline="r"]'), { scaleX: 0, transformOrigin: '0% 50%' });
+      gsap.set(q('[data-gem]'), { scale: 0, rotation: 45 });
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) {
+        // soft breathing seal + expanding ring = "tap me"
+        idleRef.current = [
+          gsap.to(sealRef.current, {
+            scale: 1.045,
+            duration: 1.4,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+          }),
+          gsap.fromTo(
+            hintRingRef.current,
+            { scale: 0.9, opacity: 0.55 },
+            { scale: 1.9, opacity: 0, duration: 2.2, ease: 'power1.out', repeat: -1, repeatDelay: 0.5 }
+          ),
+          // a soft glint travels over the wax every few seconds
+          gsap.fromTo(
+            sealShineRef.current,
+            { xPercent: -120, opacity: 0 },
+            {
+              xPercent: 140,
+              opacity: 0.7,
+              duration: 0.9,
+              ease: 'power1.inOut',
+              repeat: -1,
+              repeatDelay: 2.6,
+              delay: 1.4,
+            }
+          ),
+        ];
+
+        // entrance: the envelope drifts in, then the prompt fades up
+        introRef.current = [
+          gsap.from(rigRef.current, {
+            opacity: 0,
+            y: 36,
+            scale: 0.93,
+            duration: 1.2,
+            ease: 'power3.out',
+            delay: 0.1,
+          }),
+          gsap.from(promptRef.current, {
+            opacity: 0,
+            y: 10,
+            duration: 0.8,
+            ease: 'power2.out',
+            delay: 0.9,
+          }),
+        ];
+
+        // gentle parallax: the envelope tilts toward the pointer
+        gsap.set(rigRef.current, { transformPerspective: 900 });
+        const rotX = gsap.quickTo(rigRef.current, 'rotationX', { duration: 0.7, ease: 'power3.out' });
+        const rotY = gsap.quickTo(rigRef.current, 'rotationY', { duration: 0.7, ease: 'power3.out' });
+        const onMove = (e: PointerEvent) => {
+          rotY((e.clientX / window.innerWidth - 0.5) * 12);
+          rotX(-(e.clientY / window.innerHeight - 0.5) * 9);
+        };
+        window.addEventListener('pointermove', onMove);
+        stopParallaxRef.current = () => window.removeEventListener('pointermove', onMove);
+      }
+    }, containerRef);
+
+    return () => {
+      stopParallaxRef.current();
+      timelineRef.current?.kill();
+      ctx.revert();
+    };
+  }, []);
 
   useEffect(() => {
-    const targets = [
-      containerRef.current,
-      floatWrapperRef.current,
-      backWallRef.current,
-      cardRef.current,
-      sideFoldsRef.current,
-      frontPocketRef.current,
-      flapRef.current,
-      sealRef.current,
-      sealShineRef.current,
-      promptRef.current,
-    ];
     return () => {
       timelineRef.current?.kill();
-      gsap.killTweensOf(targets);
     };
   }, []);
 
   const handleOpen = () => {
     if (isOpening) return;
-    setIsOpening(true);
-    setShowPetals(true);
 
-    const prefersReducedMotion =
+    onOpenStart();
+
+    const reduce =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReducedMotion) {
+    // freeze the CSS idle float at its current offset so there is no visual jump
+    const floatEl = floatWrapperRef.current;
+    let startY = 0;
+    try {
+      if (floatEl && typeof DOMMatrixReadOnly !== 'undefined') {
+        startY = new DOMMatrixReadOnly(getComputedStyle(floatEl).transform).m42 || 0;
+      }
+    } catch {
+      startY = 0;
+    }
+    gsap.set(floatEl, { y: startY });
+
+    idleRef.current.forEach((t) => t.kill());
+    idleRef.current = [];
+    introRef.current.forEach((t) => t.progress(1));
+    introRef.current = [];
+    stopParallaxRef.current();
+    gsap.killTweensOf(rigRef.current, 'rotationX,rotationY');
+
+    setIsOpening(true);
+    setShowPetals(true);
+
+    if (reduce) {
       gsap.to(containerRef.current, {
         opacity: 0,
         duration: 0.45,
@@ -77,138 +223,275 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       return;
     }
 
-    // Settle idle float cleanly before starting master timeline
-    gsap.to(floatWrapperRef.current, {
-      y: 0,
-      duration: 0.25,
-      ease: 'power2.out',
-    });
+    const q = gsap.utils.selector(containerRef);
+    const h = floatEl?.offsetHeight ?? 520;
+    const vh = window.innerHeight;
 
-    const tl = gsap.timeline({
-      onComplete: onOpenComplete,
-    });
+    // The open flap leans back and shows ~40% of the envelope height ABOVE it.
+    // Scale + shift the whole rig so flap + envelope always fit the screen.
+    const fitScale = Math.min(1, Math.max(0.6, (vh - 48) / (h * 1.42)));
+    const fitShift = h * 0.2 * fitScale;
+    const sinkY = h * 0.44;
+    const riseY = (cardRef.current?.offsetHeight ?? h) * 0.29;
+
+    const envelopeParts = [
+      backWallRef.current,
+      sideFoldsRef.current,
+      frontPocketRef.current,
+      flapRef.current,
+    ];
+
+    gsap.to(floatEl, { y: 0, duration: 0.3, ease: 'power2.out' });
+
+    const tl = gsap.timeline({ onComplete: onOpenComplete });
     timelineRef.current = tl;
 
-    // PHASE 2 — WAX SEAL RELEASE (0.0s – 0.9s)
+    /* ───────── ACT 1 · The seal breaks (0 → 1.0s) ───────── */
+    tl.to(promptRef.current, { opacity: 0, y: 10, duration: 0.35, ease: 'power2.out' }, 0);
+
+    // make room: level the tilt and frame the envelope so the flap never leaves the screen
     tl.to(
-      promptRef.current,
+      rigRef.current,
       {
-        opacity: 0,
-        y: 8,
-        duration: 0.35,
-        ease: 'power2.out',
+        scale: fitScale,
+        y: fitShift,
+        rotationX: 0,
+        rotationY: 0,
+        duration: 1.0,
+        ease: 'power3.inOut',
       },
       0
     );
 
-    // Soft highlight sweep across wax seal
+    // light sweep across wax
     tl.fromTo(
       sealShineRef.current,
       { xPercent: -120, opacity: 0 },
-      {
-        xPercent: 140,
-        opacity: 0.75,
-        duration: 0.5,
-        ease: 'power1.inOut',
-      },
-      0.05
+      { xPercent: 140, opacity: 0.8, duration: 0.5, ease: 'power1.inOut', immediateRender: false },
+      0.08
     );
 
-    // Seal presses slightly, then unseals & fades cleanly
-    tl.to(
-      sealRef.current,
+    // seal is pressed, then "cracks" — small shake, then lifts away
+    tl.to(sealRef.current, { scale: 0.93, duration: 0.14, ease: 'power2.out' }, 0.1)
+      .to(sealRef.current, { rotate: -3, duration: 0.05, yoyo: true, repeat: 3, ease: 'none' }, 0.24)
+      .to(
+        sealRef.current,
+        { scale: 1.12, y: -14, opacity: 0, duration: 0.6, ease: 'power2.out' },
+        0.44
+      );
+
+    // gold ring + sparks
+    tl.fromTo(
+      ringRef.current,
+      { scale: 0.7, opacity: 0.9 },
+      { scale: 2.6, opacity: 0, duration: 0.85, ease: 'power2.out', immediateRender: false },
+      0.44
+    );
+    tl.fromTo(
+      q('[data-spark]'),
+      { x: 0, y: 0, opacity: 1, scale: 1 },
       {
-        scale: 0.94,
-        duration: 0.16,
-        ease: 'power2.out',
-      },
-      0.1
-    ).to(
-      sealRef.current,
-      {
-        scale: 1.08,
-        y: -8,
+        x: (i: number) => SPARKS[i].dx,
+        y: (i: number) => SPARKS[i].dy,
         opacity: 0,
-        duration: 0.55,
-        ease: 'power2.inOut',
+        scale: 0.2,
+        duration: 1.0,
+        ease: 'power3.out',
+        stagger: 0.012,
+        immediateRender: false,
       },
-      0.28
+      0.46
     );
 
-    // PHASE 3 — TOP FLAP OPENING (0.75s – 2.05s)
-    // Rotates smoothly around top hinge (transformOrigin: 'top center')
+    /* ───────── ACT 2 · The flap unfolds (0.9 → 2.3s) ───────── */
+    // swings up past vertical, overshoots a touch, then leans back against the wall
     tl.to(
       flapRef.current,
       {
-        rotateX: 175,
-        duration: 1.3,
-        ease: 'power2.inOut',
+        rotateX: 196,
+        duration: 0.8,
+        ease: 'power2.in',
         transformOrigin: 'top center',
       },
-      0.75
+      0.9
     );
-
-    // Mid-rotation (at ~90deg), drop flap behind card (z-15 < card z-20) so card emerges cleanly in front of liner
-    tl.set(flapRef.current, { zIndex: 15 }, 1.4);
-
-    // PHASE 4 — INVITATION CARD EMERGENCE (1.85s – 3.55s)
-    // Card slides up while envelope simultaneously glides down so the card never hits the top screen edge
     tl.to(
-      cardRef.current,
+      flapRef.current,
       {
-        yPercent: -40,
-        duration: 1.55,
+        rotateX: 216,
+        duration: 0.9,
         ease: 'power2.out',
+        transformOrigin: 'top center',
       },
-      1.85
+      1.7
+    );
+    // at ~90° (flap edge-on) drop the flap behind the card so layering stays correct
+    tl.set(flapRef.current, { zIndex: 15 }, 1.45);
+
+    // warm light spills out of the opened envelope
+    tl.to(glowRef.current, { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.out' }, 1.35);
+
+    // the glow breathes while the card is rising
+    tl.to(
+      glowRef.current,
+      { scale: 1.1, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 1 },
+      2.4
     );
 
-    tl.to(
-      [backWallRef.current, sideFoldsRef.current, frontPocketRef.current, flapRef.current],
-      {
-        y: 115,
-        duration: 1.55,
-        ease: 'power2.out',
-      },
-      1.85
-    );
-
-    // PHASE 5 — FINAL REVEAL & HANDOFF TO HERO FRAME (3.4s – 4.9s)
-    // Envelope glides smoothly away downward while card settles into the hero frame
-    tl.to(
-      [backWallRef.current, sideFoldsRef.current, frontPocketRef.current, flapRef.current],
-      {
-        y: 230,
-        scale: 0.92,
-        opacity: 0,
-        duration: 0.95,
-        ease: 'power2.inOut',
-      },
-      3.4
-    );
-
-    tl.to(
+    /* ───────── ACT 3 · The card rises out (2.0 → 3.7s) ───────── */
+    // the card lifts with a gentle sway…
+    tl.to(cardRef.current, { yPercent: -29, duration: 1.7, ease: 'power3.out' }, 2.0);
+    tl.fromTo(
       cardRef.current,
+      { rotate: 1.6 },
+      { rotate: 0, duration: 1.7, ease: 'elastic.out(0.9, 0.55)', immediateRender: false },
+      2.0
+    );
+
+    // the card starts tipped back and levels out as it rises
+    tl.fromTo(
+      cardRef.current,
+      { rotationX: 12, transformPerspective: 1000 },
+      { rotationX: 0, duration: 1.6, ease: 'power3.out', immediateRender: false },
+      2.0
+    );
+    // a soft shadow follows the card so it feels lifted off the paper
+    tl.to(cardShadowRef.current, { opacity: 0.55, y: -riseY, duration: 1.7, ease: 'power3.out' }, 2.0);
+
+    // gold dust floats up out of the envelope mouth
+    tl.fromTo(
+      q('[data-dust]'),
+      { y: 0, x: 0, scale: 0.4 },
       {
-        yPercent: 0,
-        y: 0,
+        y: (i: number) => -DUST[i].rise,
+        x: (i: number) => DUST[i].drift,
         scale: 1,
-        duration: 0.95,
-        ease: 'power2.inOut',
+        duration: 1.8,
+        ease: 'power1.out',
+        stagger: 0.07,
+        immediateRender: false,
       },
-      3.4
+      1.9
+    );
+    tl.to(q('[data-dust]'), { opacity: 0.95, duration: 0.45, ease: 'power1.out', stagger: 0.07 }, 1.9);
+    tl.to(q('[data-dust]'), { opacity: 0, duration: 0.9, ease: 'power1.in', stagger: 0.07 }, 2.9);
+
+    // …while the envelope sinks away beneath it (the card slides out of the pocket)
+    tl.to(envelopeParts, { y: sinkY, duration: 1.7, ease: 'power2.inOut' }, 2.0);
+    tl.to(glowRef.current, { opacity: 0, duration: 0.9, ease: 'power1.in' }, 3.0);
+    tl.to(
+      envelopeParts,
+      { opacity: 0, scale: 0.94, duration: 0.7, ease: 'power1.in' },
+      3.1
     );
 
-    // Smoothly crossfade overlay into the matching WeddingHero frame
+    // card is now fully clear of the pocket → safe to bring it to the very front
+    tl.set(cardRef.current, { zIndex: 80 }, 3.75);
+
+    /* ───────── ACT 4 · The card is written (2.4 → 4.4s) ───────── */
+    // gold frame draws itself, clockwise
+    tl.to(q('[data-line="t"]'), { scaleX: 1, duration: 0.55, ease: 'none' }, 2.3);
+    tl.to(q('[data-line="r"]'), { scaleY: 1, duration: 0.6, ease: 'none' }, 2.85);
+    tl.to(q('[data-line="b"]'), { scaleX: 1, duration: 0.55, ease: 'none' }, 3.45);
+    tl.to(q('[data-line="l"]'), { scaleY: 1, duration: 0.6, ease: 'none' }, 4.0);
+
     tl.to(
-      containerRef.current,
-      {
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power2.out',
-      },
-      4.35
+      q('[data-fade]'),
+      { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.14 },
+      2.5
     );
+    // medallion pops in with a little spin
+    tl.to(q('[data-medal]'), { scale: 1, rotate: 0, duration: 0.9, ease: 'back.out(1.8)' }, 2.5);
+    // ornament divider grows from the centre
+    tl.to(q('[data-gem]'), { scale: 1, duration: 0.6, ease: 'back.out(2.5)' }, 3.6);
+    tl.to(q('[data-dline]'), { scaleX: 1, duration: 0.7, ease: 'power2.out' }, 3.7);
+    // names are "inked" from left to right
+    tl.to(
+      q('[data-ink]'),
+      { clipPath: 'inset(0 0% 0 0)', duration: 1.0, ease: 'power2.inOut', stagger: 0.4 },
+      2.8
+    );
+
+    /* ───────── ACT 5 · The card grows into the invitation (3.5 → 5.4s) ───────── */
+    const heroEl = document.getElementById('invitation');
+    const heroRect = heroEl?.getBoundingClientRect();
+
+    if (heroRect && heroRect.width > 0 && heroRect.height > 0 && morphRef.current) {
+      const target = {
+        left: heroRect.left,
+        top: heroRect.top,
+        width: heroRect.width,
+        height: heroRect.height,
+      };
+      const morph = morphRef.current;
+
+      // the morph paper is built at its FINAL size; it only ever moves/scales via transforms
+      gsap.set(morph, {
+        width: target.width,
+        height: target.height,
+        left: 0,
+        top: 0,
+        x: 0,
+        y: 0,
+        transformOrigin: '0 0',
+        autoAlpha: 0,
+      });
+
+      // 1) the written details lift away and dissolve, leaving blank paper
+      tl.to(
+        q('[data-content]'),
+        { opacity: 0, y: -10, duration: 0.5, ease: 'power2.in' },
+        3.45
+      );
+      tl.to(q('[data-card-deco]'), { opacity: 0, duration: 0.5, ease: 'power1.in' }, 3.5);
+      tl.to(cardShadowRef.current, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 3.5);
+
+      // 2) swap: morph paper appears exactly on top of the envelope card
+      tl.call(
+        () => {
+          const r = cardRef.current?.getBoundingClientRect();
+          if (!r) return;
+          gsap.set(morph, {
+            x: r.left,
+            y: r.top,
+            scaleX: r.width / target.width,
+            scaleY: r.height / target.height,
+            autoAlpha: 1,
+          });
+          gsap.set(cardRef.current, { opacity: 0 });
+        },
+        undefined,
+        3.95
+      );
+
+      // 3) grow into the hero position, with a soft overshoot and a light sweep
+      tl.to(
+        morph,
+        {
+          x: target.left,
+          y: target.top,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 1.35,
+          ease: 'back.out(1.05)',
+        },
+        4.0
+      );
+      tl.fromTo(
+        q('[data-morph-shine]'),
+        { xPercent: -130, opacity: 0 },
+        { xPercent: 330, opacity: 0.85, duration: 1.1, ease: 'power1.inOut', immediateRender: false },
+        4.15
+      );
+
+      // 4) page background melts in underneath
+      tl.to(bgRef.current, { opacity: 0, duration: 1.0, ease: 'power1.inOut' }, 4.4);
+    } else {
+      // fallback (no hero on the page): settle in place and crossfade out
+      tl.to(rigRef.current, { scale: 1, y: 0, duration: 1.1, ease: 'power3.inOut' }, 3.8);
+      tl.to(cardRef.current, { yPercent: 0, duration: 1.1, ease: 'power3.inOut' }, 3.8);
+      tl.to(containerRef.current, { opacity: 0, duration: 0.5, ease: 'power2.out' }, 5.2);
+    }
   };
 
   return (
@@ -216,11 +499,17 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
     <div
       ref={containerRef}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden px-5 py-8"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 42%, #F3E6D6 0%, #E5D2BA 58%, #D8C0A3 100%)',
-      }}
     >
+      {/* Background layer (fades out at the end so the page bg melts in underneath) */}
+      <div
+        ref={bgRef}
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 42%, #F3E6D6 0%, #E5D2BA 58%, #D8C0A3 100%)',
+        }}
+      />
       {/* Subtle floating creamy-white petals during opening */}
       {showPetals && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-[65]">
@@ -243,202 +532,364 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
         </div>
       )}
 
-      {/* Idle Float Wrapper (isolated from inner 3D perspective) */}
+      {/* Morph paper: takes over from the envelope card and grows into the hero box
+          (transform-only animation → no layout work, no jitter) */}
+      <div
+        ref={morphRef}
+        aria-hidden="true"
+        className="absolute left-0 top-0 z-[90] overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_18px_46px_-14px_rgba(71,53,46,0.2)] pointer-events-none will-change-transform"
+        style={{ visibility: 'hidden' }}
+      >
+        <div
+          data-morph-shine
+          className="absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+        />
+      </div>
+
+      {/* Idle float wrapper (CSS float only — never carries GSAP scale) */}
       <div
         ref={floatWrapperRef}
         className={`relative w-[min(86vw,350px)] sm:w-[375px] aspect-[9/14] ${
           !isOpening ? 'animate-gentle-float' : ''
         }`}
       >
-        {/* 3D Perspective Stage */}
-        <div
-          className="relative w-full h-full isolate"
-          style={{ perspective: '1200px' }}
-        >
-          {/* Dedicated Accessible Trigger Button (avoids <button> 3D-flattening bugs) */}
-          {!isOpening && (
-            <button
-              type="button"
-              onClick={handleOpen}
-              aria-label={`Tap to open wedding invitation for ${partner1} and ${partner2}`}
-              className="group absolute inset-0 z-[70] cursor-pointer rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#47352E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5D2BA]"
-            />
-          )}
-
-          {/* Layer 2: Envelope Back (z-10) */}
-          <div
-            ref={backWallRef}
-            aria-hidden="true"
-            className="absolute inset-0 z-[10] rounded-[4px] bg-[#8E3519] paper-grain shadow-[0_24px_60px_-15px_rgba(62,25,12,0.48),0_4px_16px_rgba(62,25,12,0.22)]"
-          />
-
-          {/* Layer 3: Invitation Card (z-20: starts inside, rises smoothly behind front pocket) */}
-          <div
-            ref={cardRef}
-            aria-hidden="true"
-            className="absolute inset-x-3.5 top-6 bottom-5 z-[20] rounded-[2px] bg-[#FFF9F1] paper-grain border border-[#D5C0A0] shadow-[0_14px_34px_rgba(62,25,12,0.22)] flex flex-col items-center justify-center px-6 text-center overflow-hidden will-change-transform"
-          >
-            <div className="absolute inset-2.5 border border-[#B49A64]/35 pointer-events-none" />
-            <FloralDecoration corner="top-left" surface="ivory" size="sm" />
-            <FloralDecoration corner="bottom-right" surface="ivory" size="sm" />
-            <p className="relative z-10 font-sans-clean text-[9px] tracking-[0.28em] text-[#47352E]/70 uppercase mb-3">
-              {coupleInitials}
-            </p>
-            <p className="relative z-10 font-display text-3xl tracking-[0.14em] text-[#47352E] uppercase">
-              {partner1}
-            </p>
-            <span className="relative z-10 font-display italic text-xl text-[#B84F2B] my-1">
-              &amp;
-            </span>
-            <p className="relative z-10 font-display text-3xl tracking-[0.14em] text-[#47352E] uppercase">
-              {partner2}
-            </p>
-          </div>
-
-          {/* Layer 4: Left and Right Envelope Folds (z-30) */}
-          <div
-            ref={sideFoldsRef}
-            aria-hidden="true"
-            className="absolute inset-0 z-[30] rounded-[4px] overflow-hidden pointer-events-none"
-          >
-            <svg
-              viewBox="0 0 360 560"
-              preserveAspectRatio="none"
-              className="w-full h-full"
-            >
-              <defs>
-                <linearGradient id="leftFoldGrad" x1="0%" y1="0%" x2="100%" y2="50%">
-                  <stop offset="0%" stopColor="#B84F2B" />
-                  <stop offset="100%" stopColor="#9E3C1D" />
-                </linearGradient>
-                <linearGradient id="rightFoldGrad" x1="100%" y1="0%" x2="0%" y2="50%">
-                  <stop offset="0%" stopColor="#B44B27" />
-                  <stop offset="100%" stopColor="#98381A" />
-                </linearGradient>
-              </defs>
-              <polygon points="0,0 184,280 0,560" fill="url(#leftFoldGrad)" />
-              <polygon points="360,0 176,280 360,560" fill="url(#rightFoldGrad)" />
-            </svg>
-          </div>
-
-          {/* Layer 5: Bottom Front Pocket + Corner Florals (z-40: stays in front of emerging card) */}
-          <div
-            ref={frontPocketRef}
-            aria-hidden="true"
-            className="absolute inset-0 z-[40] rounded-[4px] overflow-hidden pointer-events-none"
-          >
-            <svg
-              viewBox="0 0 360 560"
-              preserveAspectRatio="none"
-              className="w-full h-full"
-            >
-              <defs>
-                <linearGradient id="bottomPocketGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stopColor="#BC532F" />
-                  <stop offset="100%" stopColor="#9A3B1D" />
-                </linearGradient>
-                <filter id="pocketShadow" x="-10%" y="-10%" width="120%" height="120%">
-                  <feDropShadow dx="0" dy="-3" stdDeviation="4" floodColor="#3A1206" floodOpacity="0.34" />
-                </filter>
-              </defs>
-              <polygon
-                points="0,560 180,256 360,560"
-                fill="url(#bottomPocketGrad)"
-                filter="url(#pocketShadow)"
+        {/* Rig: GSAP frames/scales the whole envelope here, one stacking context */}
+        <div ref={rigRef} className="relative w-full h-full isolate">
+          {/* 3D perspective stage */}
+          <div className="relative w-full h-full isolate" style={{ perspective: '1200px' }}>
+            {/* Accessible trigger (separate from 3D layers to avoid flattening bugs) */}
+            {!isOpening && (
+              <button
+                type="button"
+                onClick={handleOpen}
+                aria-label={`Tap to open wedding invitation for ${partner1} and ${partner2}`}
+                className="group absolute inset-0 z-[70] cursor-pointer rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#47352E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5D2BA]"
               />
-            </svg>
+            )}
 
-            {/* Lower-left botanical floral on front pocket */}
-            <FloralDecoration corner="bottom-left" surface="terracotta" size="lg" />
-          </div>
-
-          {/* Layer 6: Top Envelope Flap (z-50 closed -> z-15 open, rotates backward/open around top hinge) */}
-          <div
-            ref={flapRef}
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[54%] z-[50] pointer-events-none will-change-transform"
-            style={{
-              transformStyle: 'preserve-3d',
-              transformOrigin: 'top center',
-            }}
-          >
-            {/* Outer Terracotta Face (holds upper-right floral so it opens with the flap!) */}
+            {/* z-10 · Envelope back */}
             <div
-              className="absolute inset-0 overflow-hidden rounded-t-[4px]"
-              style={{ backfaceVisibility: 'hidden' }}
-            >
-              <svg
-                viewBox="0 0 360 302"
-                preserveAspectRatio="none"
-                className="w-full h-full drop-shadow-[0_10px_16px_rgba(45,14,5,0.34)]"
-              >
-                <defs>
-                  <linearGradient id="topFlapOuterGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#C15632" />
-                    <stop offset="70%" stopColor="#B14725" />
-                    <stop offset="100%" stopColor="#9F3D1E" />
-                  </linearGradient>
-                </defs>
-                <polygon points="0,0 360,0 180,292" fill="url(#topFlapOuterGrad)" />
-                <polyline
-                  points="0,0 180,292 360,0"
-                  fill="none"
-                  stroke="#E08B67"
-                  strokeOpacity="0.24"
-                  strokeWidth="1.2"
-                />
-              </svg>
-              <FloralDecoration corner="top-right" surface="terracotta" size="lg" />
-            </div>
-
-            {/* Inner Champagne-Ivory Liner Face */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backfaceVisibility: 'hidden',
-                transform: 'rotateX(180deg)',
-              }}
-            >
-              <svg
-                viewBox="0 0 360 302"
-                preserveAspectRatio="none"
-                className="w-full h-full drop-shadow-[0_-6px_14px_rgba(45,14,5,0.2)]"
-              >
-                <defs>
-                  <linearGradient id="topFlapLinerGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#EFE1CE" />
-                    <stop offset="100%" stopColor="#FAF2E6" />
-                  </linearGradient>
-                </defs>
-                <polygon points="0,0 360,0 180,292" fill="url(#topFlapLinerGrad)" />
-                <polyline
-                  points="10,0 180,278 350,0"
-                  fill="none"
-                  stroke="#B49A64"
-                  strokeOpacity="0.4"
-                  strokeWidth="1"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* Layer 7: Wax Seal (z-60, anchored at flap junction) */}
-          <div
-            ref={sealRef}
-            aria-hidden="true"
-            className="absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-[60] pointer-events-none overflow-hidden rounded-full"
-          >
-            <WaxSeal initials={coupleInitials.replace(/\s*\|\s*/, '&')} size="md" />
-            {/* Soft highlight sweep overlay */}
-            <div
-              ref={sealShineRef}
-              className="absolute inset-0 opacity-0 bg-gradient-to-r from-transparent via-[#FFF7DF]/70 to-transparent -skew-x-12 pointer-events-none"
+              ref={backWallRef}
+              aria-hidden="true"
+              className="absolute inset-0 z-[10] rounded-[4px] bg-[#8E3519] paper-grain shadow-[0_24px_60px_-15px_rgba(62,25,12,0.48),0_4px_16px_rgba(62,25,12,0.22)]"
             />
+
+            {/* z-12 · Warm light that spills out when the flap opens */}
+            <div
+              ref={glowRef}
+              aria-hidden="true"
+              className="absolute inset-x-5 top-[6%] bottom-[8%] z-[12] rounded-[50%] pointer-events-none blur-2xl"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 50% 40%, rgba(255,233,184,0.95) 0%, rgba(240,190,120,0.55) 45%, rgba(240,190,120,0) 75%)',
+              }}
+            />
+
+            {/* z-19 · soft shadow that follows the card */}
+            <div
+              ref={cardShadowRef}
+              aria-hidden="true"
+              className="absolute inset-x-7 top-10 bottom-2 z-[19] rounded-[2px] bg-[#3E190C]/45 blur-2xl pointer-events-none"
+            />
+
+            {/* z-20 · Invitation card (rises behind the front pocket, then comes to front) */}
+            <div
+              ref={cardRef}
+              aria-hidden="true"
+              className="absolute inset-x-3.5 top-6 bottom-5 z-[20] rounded-[2px] bg-[#FFF9F1] paper-grain border border-[#D5C0A0] shadow-[0_14px_34px_0px_rgba(62,25,12,0.22)] flex flex-col items-center justify-center px-6 text-center overflow-hidden will-change-transform"
+            >
+              {/* double frame: faint static outer + gold inner that draws itself */}
+              <div data-card-deco className="absolute inset-1.5 border border-[#B49A64]/25 pointer-events-none" />
+              <div data-card-deco className="absolute inset-3 pointer-events-none">
+                <span data-line="t" className="absolute left-0 right-0 top-0 h-px bg-[#B49A64]/70" />
+                <span data-line="r" className="absolute right-0 top-0 bottom-0 w-px bg-[#B49A64]/70" />
+                <span data-line="b" className="absolute left-0 right-0 bottom-0 h-px bg-[#B49A64]/70" />
+                <span data-line="l" className="absolute left-0 top-0 bottom-0 w-px bg-[#B49A64]/70" />
+              </div>
+
+              <div data-card-deco className="absolute inset-0 pointer-events-none">
+                <FloralDecoration corner="top-left" surface="ivory" size="sm" />
+              </div>
+              <div data-card-deco className="absolute inset-0 pointer-events-none">
+                <FloralDecoration corner="bottom-right" surface="ivory" size="sm" />
+              </div>
+
+              <div data-content className="relative z-10 flex flex-col items-center">
+              {/* monogram medallion */}
+              <div
+                data-fade
+                data-medal
+                className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#B49A64]/70"
+              >
+                <div className="absolute inset-[3px] rounded-full border border-[#B49A64]/30" />
+                <span className="font-display text-[13px] tracking-[0.1em] text-[#8E3519]">
+                  {monogram}
+                </span>
+              </div>
+
+              <p
+                data-fade
+                className="relative z-10 mb-4 font-display italic text-[13px] leading-snug text-[#47352E]/75"
+              >
+                {eyebrow}
+              </p>
+
+              <p
+                data-ink
+                className="relative z-10 mx-auto block w-fit max-w-full break-words font-display text-[clamp(1.35rem,6.5vw,1.8rem)] tracking-[0.06em] text-[#47352E] uppercase"
+              >
+                {partner1}
+              </p>
+              <span
+                data-fade
+                className="relative z-10 font-display italic text-xl text-[#B84F2B] my-1"
+              >
+                &amp;
+              </span>
+              <p
+                data-ink
+                className="relative z-10 mx-auto block w-fit max-w-full break-words font-display text-[clamp(1.35rem,6.5vw,1.8rem)] tracking-[0.06em] text-[#47352E] uppercase"
+              >
+                {partner2}
+              </p>
+
+              {/* ornament divider */}
+              <div className="relative z-10 mt-5 mb-3 flex items-center gap-2">
+                <span data-dline="l" className="h-px w-10 bg-[#B49A64]/60" />
+                <span data-gem className="h-1.5 w-1.5 bg-[#B84F2B]" />
+                <span data-dline="r" className="h-px w-10 bg-[#B49A64]/60" />
+              </div>
+
+              <p
+                data-fade
+                className="relative z-10 max-w-[260px] font-display italic text-[11px] leading-snug text-[#47352E]/75"
+              >
+                {subtitle}
+              </p>
+
+              </div>
+            </div>
+
+            {/* z-30 · Left & right folds */}
+            <div
+              ref={sideFoldsRef}
+              aria-hidden="true"
+              className="absolute inset-0 z-[30] rounded-[4px] overflow-hidden pointer-events-none"
+            >
+              <svg viewBox="0 0 360 560" preserveAspectRatio="none" className="w-full h-full">
+                <defs>
+                  <linearGradient id="leftFoldGrad" x1="0%" y1="0%" x2="100%" y2="50%">
+                    <stop offset="0%" stopColor="#B84F2B" />
+                    <stop offset="100%" stopColor="#9E3C1D" />
+                  </linearGradient>
+                  <linearGradient id="rightFoldGrad" x1="100%" y1="0%" x2="0%" y2="50%">
+                    <stop offset="0%" stopColor="#B44B27" />
+                    <stop offset="100%" stopColor="#98381A" />
+                  </linearGradient>
+                </defs>
+                <polygon points="0,0 184,280 0,560" fill="url(#leftFoldGrad)" />
+                <polygon points="360,0 176,280 360,560" fill="url(#rightFoldGrad)" />
+              </svg>
+            </div>
+
+            {/* z-40 · Front pocket + corner floral (stays in front of the emerging card) */}
+            <div
+              ref={frontPocketRef}
+              aria-hidden="true"
+              className="absolute inset-0 z-[40] rounded-[4px] overflow-hidden pointer-events-none"
+            >
+              <svg viewBox="0 0 360 560" preserveAspectRatio="none" className="w-full h-full">
+                <defs>
+                  <linearGradient id="bottomPocketGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#BC532F" />
+                    <stop offset="100%" stopColor="#9A3B1D" />
+                  </linearGradient>
+                  <filter id="pocketShadow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="-3" stdDeviation="4" floodColor="#3A1206" floodOpacity="0.34" />
+                  </filter>
+                </defs>
+                <polygon
+                  points="0,560 180,256 360,560"
+                  fill="url(#bottomPocketGrad)"
+                  filter="url(#pocketShadow)"
+                />
+              </svg>
+              <FloralDecoration corner="bottom-left" surface="terracotta" size="lg" />
+            </div>
+
+            {/* z-50 closed → z-15 open · Top flap */}
+            <div
+              ref={flapRef}
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[54%] z-[50] pointer-events-none will-change-transform"
+              style={{ transformStyle: 'preserve-3d', transformOrigin: 'top center' }}
+            >
+              {/* outer terracotta face (carries the upper-right floral so it opens with the flap) */}
+              <div
+                className="absolute inset-0 overflow-hidden rounded-t-[4px]"
+                style={{ backfaceVisibility: 'hidden' }}
+              >
+                <svg
+                  viewBox="0 0 360 302"
+                  preserveAspectRatio="none"
+                  className="w-full h-full drop-shadow-[0_10px_16px_rgba(45,14,5,0.34)]"
+                >
+                  <defs>
+                    <linearGradient id="topFlapOuterGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                      <stop offset="0%" stopColor="#C15632" />
+                      <stop offset="70%" stopColor="#B14725" />
+                      <stop offset="100%" stopColor="#9F3D1E" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="0,0 360,0 180,292" fill="url(#topFlapOuterGrad)" />
+                  <polyline
+                    points="0,0 180,292 360,0"
+                    fill="none"
+                    stroke="#E08B67"
+                    strokeOpacity="0.24"
+                    strokeWidth="1.2"
+                  />
+                </svg>
+                <FloralDecoration corner="top-right" surface="terracotta" size="lg" />
+              </div>
+
+              {/* inner liner face.
+                  NOTE: this face is mirrored by rotateX(180deg), so the shape is drawn
+                  tip-up here — after the flip its wide edge sits on the hinge and its tip
+                  points away, exactly matching the outer face. */}
+              <div
+                className="absolute inset-0"
+                style={{ backfaceVisibility: 'hidden', transform: 'rotateX(180deg)' }}
+              >
+                <svg
+                  viewBox="0 0 360 302"
+                  preserveAspectRatio="none"
+                  className="w-full h-full drop-shadow-[0_-8px_16px_rgba(45,14,5,0.28)]"
+                >
+                  <defs>
+                    <clipPath id="linerClip">
+                      <polygon points="0,302 360,302 180,10" />
+                    </clipPath>
+                    {/* lit near the hinge, deeper toward the far tip */}
+                    <linearGradient id="topFlapLinerGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+                      <stop offset="0%" stopColor="#FBF4E8" />
+                      <stop offset="55%" stopColor="#F1E2CB" />
+                      <stop offset="100%" stopColor="#DFC7A4" />
+                    </linearGradient>
+                    {/* fold crease at the hinge */}
+                    <linearGradient id="linerCrease" x1="50%" y1="100%" x2="50%" y2="82%">
+                      <stop offset="0%" stopColor="#6B3418" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#6B3418" stopOpacity="0" />
+                    </linearGradient>
+                    {/* side shading so the flap reads as a folded sheet */}
+                    <linearGradient id="linerSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#8A5A2B" stopOpacity="0.16" />
+                      <stop offset="22%" stopColor="#8A5A2B" stopOpacity="0" />
+                      <stop offset="78%" stopColor="#8A5A2B" stopOpacity="0" />
+                      <stop offset="100%" stopColor="#8A5A2B" stopOpacity="0.16" />
+                    </linearGradient>
+                    {/* classic envelope-liner pattern */}
+                    <pattern id="linerPattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path d="M12 5 L14.4 12 L12 19 L9.6 12 Z" fill="#B8905A" fillOpacity="0.28" />
+                      <circle cx="0" cy="0" r="1.2" fill="#B8905A" fillOpacity="0.3" />
+                      <circle cx="24" cy="0" r="1.2" fill="#B8905A" fillOpacity="0.3" />
+                      <circle cx="0" cy="24" r="1.2" fill="#B8905A" fillOpacity="0.3" />
+                      <circle cx="24" cy="24" r="1.2" fill="#B8905A" fillOpacity="0.3" />
+                    </pattern>
+                  </defs>
+
+                  <g clipPath="url(#linerClip)">
+                    <polygon points="0,302 360,302 180,10" fill="url(#topFlapLinerGrad)" />
+                    <polygon points="18,293 342,293 180,31" fill="url(#linerPattern)" />
+                    <polygon points="0,302 360,302 180,10" fill="url(#linerSide)" />
+                    <rect x="0" y="244" width="360" height="58" fill="url(#linerCrease)" />
+                  </g>
+
+                  {/* gold double border */}
+                  <polygon
+                    points="18,293 342,293 180,31"
+                    fill="none"
+                    stroke="#B49A64"
+                    strokeOpacity="0.6"
+                    strokeWidth="1.1"
+                    strokeLinejoin="round"
+                  />
+                  <polygon
+                    points="29,288 331,288 180,43"
+                    fill="none"
+                    stroke="#B49A64"
+                    strokeOpacity="0.32"
+                    strokeWidth="0.8"
+                    strokeLinejoin="round"
+                  />
+                  {/* small gold jewel near the tip */}
+                  <path d="M180 62 L186 72 L180 82 L174 72 Z" fill="#C9A45C" fillOpacity="0.75" />
+                  <path d="M180 66 L183 72 L180 78 L177 72 Z" fill="#FBF4E8" fillOpacity="0.8" />
+                </svg>
+              </div>
+            </div>
+
+            {/* z-45 · gold dust drifting out of the envelope */}
+            <div aria-hidden="true" className="absolute inset-x-0 top-[34%] z-[45] h-0 pointer-events-none">
+              {DUST.map((d, i) => (
+                <span
+                  key={i}
+                  data-dust
+                  className="absolute rounded-full bg-gradient-to-br from-[#FFF3C9] to-[#D9AE5F] shadow-[0_0_8px_rgba(240,200,120,0.85)]"
+                  style={{ left: `${d.left}%`, width: d.size, height: d.size }}
+                />
+              ))}
+            </div>
+
+            {/* z-58 · "Tap me" hint ring (idle) */}
+            <div
+              ref={hintRingRef}
+              aria-hidden="true"
+              className="absolute left-1/2 top-[51%] z-[58] h-20 w-20 rounded-full border border-[#F0D9A4] pointer-events-none"
+            />
+
+            {/* z-60 · Wax seal at flap junction */}
+            <div
+              ref={sealRef}
+              aria-hidden="true"
+              className="absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-[60] pointer-events-none overflow-hidden rounded-full"
+            >
+              <WaxSeal initials={monogram} size="md" />
+              <div
+                ref={sealShineRef}
+                className="absolute inset-0 opacity-0 bg-gradient-to-r from-transparent via-[#FFF7DF]/70 to-transparent -skew-x-12 pointer-events-none"
+              />
+            </div>
+
+            {/* z-62 · Break ring + gold sparks */}
+            <div
+              ref={ringRef}
+              aria-hidden="true"
+              className="absolute left-1/2 top-[51%] z-[62] h-20 w-20 rounded-full border-2 border-[#EBD197] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-[51%] z-[62] h-0 w-0 pointer-events-none"
+            >
+              {SPARKS.map((s, i) => (
+                <span
+                  key={i}
+                  data-spark
+                  className="absolute rounded-full bg-gradient-to-br from-[#FFF3C9] to-[#D9AE5F] shadow-[0_0_6px_rgba(240,200,120,0.9)]"
+                  style={{
+                    width: s.size,
+                    height: s.size,
+                    left: -s.size / 2,
+                    top: -s.size / 2,
+                  }}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Subtle tap instruction */}
+      {/* Tap instruction */}
       <p
         ref={promptRef}
         className="mt-7 font-sans-clean text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#47352E]/85 text-center"
