@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MapPin, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { InvitationCard } from './InvitationCard';
 import type { WeddingConfig } from '../config/weddingConfig';
 
