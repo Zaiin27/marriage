@@ -23,14 +23,14 @@ export const DressCode: React.FC<DressCodeProps> = ({ dressCode }) => {
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#963C23] mb-2">
+        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E2124] mb-2">
           ATTIRE GUIDE
         </p>
-        <h2 className="font-display text-3xl tracking-[0.16em] uppercase text-[#47352E]">
+        <h2 className="font-display text-3xl tracking-[0.16em] uppercase text-[#4E3130]">
           DRESS CODE
         </h2>
 
-        <p className="mt-2 font-editorial italic text-sm text-[#47352E]/80">
+        <p className="mt-2 font-editorial italic text-sm text-[#4E3130]/80">
           {dressCode.title}
         </p>
 
@@ -47,18 +47,18 @@ export const DressCode: React.FC<DressCodeProps> = ({ dressCode }) => {
               className="flex flex-col items-center gap-1.5"
             >
               <span
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#47352E]/15 shadow-[inset_0_2px_4px_rgba(255,255,255,0.25),0_3px_8px_rgba(71,53,46,0.12)]"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#4E3130]/15 shadow-[inset_0_2px_4px_rgba(255,255,255,0.25),0_3px_8px_rgba(78,49,48,0.12)]"
                 style={{ backgroundColor: swatch.hex }}
                 title={swatch.name}
               />
-              <span className="font-sans-clean text-[9px] tracking-[0.14em] uppercase text-[#47352E]/70">
+              <span className="font-sans-clean text-[9px] tracking-[0.14em] uppercase text-[#4E3130]/70">
                 {swatch.name}
               </span>
             </div>
           ))}
         </div>
 
-        <p className="max-w-[270px] mx-auto font-sans-clean text-xs leading-relaxed text-[#47352E]/80">
+        <p className="max-w-[270px] mx-auto font-sans-clean text-xs leading-relaxed text-[#4E3130]/80">
           {dressCode.description}
         </p>
       </motion.div>

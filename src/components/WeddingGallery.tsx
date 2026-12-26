@@ -91,52 +91,126 @@ export const WeddingGallery: React.FC<WeddingGalleryProps> = ({ items }) => {
       floralSize="sm"
       innerClassName="px-5 sm:px-8"
     >
-      <div className="text-center mb-9">
-        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#963C23] mb-2">
+      <div className="text-center mb-6">
+        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E2124] mb-2">
           OUR MOMENTS
         </p>
-        <h2 className="font-display text-3xl sm:text-4xl tracking-[0.16em] uppercase text-[#47352E]">
+        <h2 className="font-display text-3xl sm:text-4xl tracking-[0.16em] uppercase text-[#4E3130]">
           GALLERY
         </h2>
       </div>
 
-      {/* Editorial Staggered Portrait Layout */}
-      <div className="space-y-6">
-        {items.map((item, idx) => (
+      {/* Editorial 3-Photo Single-Page Collage */}
+      {items.length === 3 ? (
+        <div className="space-y-3.5">
+          {/* Primary Featured Photo (Full Width) */}
           <motion.figure
-            key={item.id}
             initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.65, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             className="group"
           >
             <button
               type="button"
-              onClick={() => openLightbox(idx)}
-              aria-label={`View photograph: ${item.caption}`}
-              className="block w-full text-left border border-[#D5C0A0]/80 bg-[#F6EBDD] p-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B84F2B] cursor-pointer"
+              onClick={() => openLightbox(0)}
+              aria-label={`View photograph: ${items[0].caption}`}
+              className="block w-full text-left border border-[#D5C0A0]/80 bg-[#F6EBDD] p-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#632C2F] cursor-pointer"
             >
-              <div
-                className={`overflow-hidden ${
-                  item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[16/10]'
-                }`}
-              >
+              <div className="overflow-hidden aspect-[4/3]">
                 <img
-                  src={item.src}
-                  alt={item.alt}
+                  src={items[0].src}
+                  alt={items[0].alt}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover object-[50%_28%] transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               </div>
             </button>
-            <figcaption className="mt-2 text-center font-editorial italic text-xs text-[#47352E]/75">
-              {item.caption}
+            <figcaption className="mt-1.5 text-center font-editorial italic text-xs text-[#4E3130]/75">
+              {items[0].caption}
             </figcaption>
           </motion.figure>
-        ))}
-      </div>
+
+          {/* Bottom Pair (Matched Height, Natural Proportions) */}
+          <div className="grid grid-cols-[16fr_9fr] gap-3 items-start">
+            {items.slice(1).map((item, offset) => {
+              const idx = offset + 1;
+              return (
+                <motion.figure
+                  key={item.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                  whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.65, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  className="group"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(idx)}
+                    aria-label={`View photograph: ${item.caption}`}
+                    className="block w-full text-left border border-[#D5C0A0]/80 bg-[#F6EBDD] p-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#632C2F] cursor-pointer"
+                  >
+                    <div
+                      className={`overflow-hidden ${
+                        item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[4/3]'
+                      }`}
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </button>
+                  <figcaption className="mt-1.5 text-center font-editorial italic text-[11px] leading-snug text-[#4E3130]/75">
+                    {item.caption}
+                  </figcaption>
+                </motion.figure>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {items.map((item, idx) => (
+            <motion.figure
+              key={item.id}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.65, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              className="group"
+            >
+              <button
+                type="button"
+                onClick={() => openLightbox(idx)}
+                aria-label={`View photograph: ${item.caption}`}
+                className="block w-full text-left border border-[#D5C0A0]/80 bg-[#F6EBDD] p-1.5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#632C2F] cursor-pointer"
+              >
+                <div
+                  className={`overflow-hidden ${
+                    item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[16/10]'
+                  }`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                </div>
+              </button>
+              <figcaption className="mt-2 text-center font-editorial italic text-xs text-[#4E3130]/75">
+                {item.caption}
+              </figcaption>
+            </motion.figure>
+          ))}
+        </div>
+      )}
 
       {/* Native <dialog> Lightbox with Swipe & Keyboard Navigation */}
       <dialog
@@ -161,7 +235,7 @@ export const WeddingGallery: React.FC<WeddingGalleryProps> = ({ items }) => {
               type="button"
               onClick={closeLightbox}
               aria-label="Close gallery lightbox"
-              className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#47352E]/80 text-[#FFF9F1] hover:bg-[#963C23] transition-colors cursor-pointer"
+              className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#4E3130]/80 text-[#FFF9F1] hover:bg-[#4E2124] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -177,7 +251,7 @@ export const WeddingGallery: React.FC<WeddingGalleryProps> = ({ items }) => {
                 type="button"
                 onClick={showPrev}
                 aria-label="Previous photograph"
-                className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF9F1]/85 text-[#47352E] shadow hover:bg-[#FFF9F1] transition-colors cursor-pointer"
+                className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF9F1]/85 text-[#4E3130] shadow hover:bg-[#FFF9F1] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -186,7 +260,7 @@ export const WeddingGallery: React.FC<WeddingGalleryProps> = ({ items }) => {
                 type="button"
                 onClick={showNext}
                 aria-label="Next photograph"
-                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF9F1]/85 text-[#47352E] shadow hover:bg-[#FFF9F1] transition-colors cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF9F1]/85 text-[#4E3130] shadow hover:bg-[#FFF9F1] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -195,11 +269,11 @@ export const WeddingGallery: React.FC<WeddingGalleryProps> = ({ items }) => {
             <div className="pt-3 pb-1 px-2 flex items-center justify-between gap-4">
               <p
                 id="lightbox-caption"
-                className="font-editorial italic text-sm text-[#47352E]"
+                className="font-editorial italic text-sm text-[#4E3130]"
               >
                 {currentItem.caption}
               </p>
-              <span className="font-sans-clean text-[10px] tracking-[0.2em] text-[#47352E]/60 shrink-0">
+              <span className="font-sans-clean text-[10px] tracking-[0.2em] text-[#4E3130]/60 shrink-0">
                 {(activeIndex ?? 0) + 1} / {items.length}
               </span>
             </div>

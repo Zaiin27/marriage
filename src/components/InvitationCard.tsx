@@ -21,7 +21,7 @@ export const InvitationCard: React.FC<InvitationCardProps> = ({
   return (
     <section
       id={id}
-      className={`relative overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_14px_40px_-14px_rgba(71,53,46,0.16)] ${className}`}
+      className={`relative overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_14px_40px_-14px_rgba(78,49,48,0.16)] ${className}`}
     >
       {/* Fine inner stationery border frame */}
       <div

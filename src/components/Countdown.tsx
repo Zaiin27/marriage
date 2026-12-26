@@ -47,10 +47,10 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate, dateTimeLabel 
       floralSize="sm"
       innerClassName="text-center py-12 sm:py-14"
     >
-      <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#963C23] mb-2">
+      <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E2124] mb-2">
         COUNTING DOWN TO FOREVER
       </p>
-      <h2 className="font-editorial italic text-lg text-[#47352E]/85 mb-7">
+      <h2 className="font-editorial italic text-lg text-[#4E3130]/85 mb-7">
         Until we celebrate together
       </h2>
 
@@ -60,16 +60,16 @@ export const Countdown: React.FC<CountdownProps> = ({ targetDate, dateTimeLabel 
       >
         {units.map((unit) => (
           <div key={unit.label} className="px-1.5 py-1">
-            <span className="block font-display text-3xl sm:text-4xl tracking-[0.04em] text-[#47352E] tabular-nums">
+            <span className="block font-display text-3xl sm:text-4xl tracking-[0.04em] text-[#4E3130] tabular-nums">
               {unit.value}
             </span>
-            <span className="mt-1 block font-sans-clean text-[9px] tracking-[0.2em] uppercase text-[#47352E]/65">
+            <span className="mt-1 block font-sans-clean text-[9px] tracking-[0.2em] uppercase text-[#4E3130]/65">
               {unit.label}
             </span>
           </div>
         ))}
       </div>
-      <p className="mt-5 font-sans-clean text-[10px] tracking-[0.16em] uppercase text-[#963C23]">
+      <p className="mt-5 font-sans-clean text-[10px] tracking-[0.16em] uppercase text-[#4E2124]">
         {dateTimeLabel}
       </p>
     </InvitationCard>

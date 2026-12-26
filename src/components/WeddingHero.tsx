@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ChevronDown } from 'lucide-react';
 import couplePortrait from '../assets/couple-portrait.png';
-import coupleHands from '../assets/couple-hands.png';
+import coupleLooking from '../assets/couple-looking.jpg';
 import { FloralDecoration } from './FloralDecoration';
 import type { WeddingConfig } from '../config/weddingConfig';
 
@@ -26,7 +26,6 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
   const borderRef = useRef<HTMLDivElement>(null);
   const coupleMomentRef = useRef<HTMLDivElement>(null);
 
-  const monogramRef = useRef<HTMLDivElement>(null);
   const familyIntroRef = useRef<HTMLParagraphElement>(null);
   const partner1Ref = useRef<HTMLHeadingElement>(null);
   const ampRef = useRef<HTMLParagraphElement>(null);
@@ -54,7 +53,6 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
     gsap.set(cardRef.current, { opacity: 1 });
     gsap.set(
       [
-        monogramRef.current,
         familyIntroRef.current,
         ampRef.current,
         inviteLineRef.current,
@@ -100,7 +98,6 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
         [
           borderRef.current,
           coupleMomentRef.current,
-          monogramRef.current,
           familyIntroRef.current,
           partner1Ref.current,
           ampRef.current,
@@ -140,8 +137,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
     );
 
     // typography, in reading order
-    tl.to(monogramRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 0.25)
-      .to(familyIntroRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 0.5)
+    tl.to(familyIntroRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 0.4)
       // names are "inked" left → right, same gesture as on the envelope card
       .to(
         partner1Ref.current,
@@ -189,7 +185,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
       className="relative"
     >
       {/* Invitation card */}
-      <div className="relative overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_18px_46px_-14px_rgba(71,53,46,0.2)]">
+      <div className="relative overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_18px_46px_-14px_rgba(78,49,48,0.2)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -207,22 +203,10 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
 
         {/* Invitation Content */}
         <div className="relative z-20 px-7 pt-10 pb-12 text-center sm:px-10 sm:pt-12 sm:pb-14">
-          {/* Top Monogram */}
-          <div ref={monogramRef} className="mb-6">
-            <span className="font-display text-sm tracking-[0.35em] text-[#47352E]/85">
-              {config.coupleNames.initials}
-            </span>
-            <div className="mx-auto mt-3 flex items-center justify-center gap-2">
-              <span className="h-px w-8 bg-[#B49A64]/60" />
-              <span className="h-1 w-1 rounded-full bg-[#B49A64]" />
-              <span className="h-px w-8 bg-[#B49A64]/60" />
-            </div>
-          </div>
-
           {/* 1. Family Intro */}
           <p
             ref={familyIntroRef}
-            className="font-sans-clean text-[10px] sm:text-[11px] tracking-[0.26em] text-[#47352E]/80 uppercase"
+            className="font-sans-clean text-[10px] sm:text-[11px] tracking-[0.26em] text-[#4E3130]/80 uppercase"
           >
             {config.familyIntro}
           </p>
@@ -232,7 +216,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
             ref={coupleMomentRef}
             className="relative mx-auto my-7 w-full max-w-[330px] pb-5 pr-5 sm:my-8"
           >
-            <figure className="overflow-hidden border-[5px] border-[#FFF9F1] bg-[#F6EBDD] shadow-[0_12px_28px_rgba(71,53,46,0.2)] ring-1 ring-[#B49A64]/45">
+            <figure className="overflow-hidden border-[5px] border-[#FFF9F1] bg-[#F6EBDD] shadow-[0_12px_28px_rgba(78,49,48,0.2)] ring-1 ring-[#B49A64]/45">
               <img
                 src={couplePortrait}
                 alt="The couple together in their wedding attire"
@@ -241,13 +225,13 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
                 className="aspect-[4/3] w-full object-cover object-[50%_34%]"
               />
             </figure>
-            <figure className="absolute bottom-0 right-0 w-[29%] rotate-[3deg] border-[4px] border-[#FFF9F1] bg-[#F6EBDD] shadow-[0_8px_20px_rgba(71,53,46,0.24)] ring-1 ring-[#B49A64]/60">
+            <figure className="absolute bottom-0 right-0 w-[29%] rotate-[3deg] border-[4px] border-[#FFF9F1] bg-[#F6EBDD] shadow-[0_8px_20px_rgba(78,49,48,0.24)] ring-1 ring-[#B49A64]/60">
               <img
-                src={coupleHands}
-                alt="The couple's henna-decorated hands and wedding rings"
+                src={coupleLooking}
+                alt="The couple smiling at each other"
                 loading="eager"
                 decoding="async"
-                className="aspect-[3/4] w-full object-cover"
+                className="aspect-[3/4] w-full object-cover object-top"
               />
             </figure>
           </div>
@@ -256,19 +240,19 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
           <div className="my-8 sm:my-10">
             <h1
               ref={partner1Ref}
-              className="mx-auto w-fit max-w-full break-words font-display text-[clamp(1.65rem,7vw,2.1rem)] leading-[1.06] font-normal tracking-[0.06em] text-[#47352E] uppercase"
+              className="mx-auto w-fit max-w-full break-words font-display text-[clamp(1.65rem,7vw,2.1rem)] leading-[1.06] font-normal tracking-[0.06em] text-[#4E3130] uppercase"
             >
               {config.coupleNames.partner1}
             </h1>
             <p
               ref={ampRef}
-              className="font-display italic text-2xl sm:text-3xl text-[#B84F2B] my-2"
+              className="font-display italic text-2xl sm:text-3xl text-[#632C2F] my-2"
             >
               &amp;
             </p>
             <p
               ref={partner2Ref}
-              className="mx-auto w-fit max-w-full break-words font-display text-[clamp(1.65rem,7vw,2.1rem)] leading-[1.06] font-normal tracking-[0.06em] text-[#47352E] uppercase"
+              className="mx-auto w-fit max-w-full break-words font-display text-[clamp(1.65rem,7vw,2.1rem)] leading-[1.06] font-normal tracking-[0.06em] text-[#4E3130] uppercase"
             >
               {config.coupleNames.partner2}
             </p>
@@ -277,7 +261,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
           {/* 5. Request the pleasure */}
           <p
             ref={inviteLineRef}
-            className="mx-auto mb-6 max-w-[320px] font-sans-clean text-[10px] sm:text-[11px] leading-relaxed tracking-[0.1em] text-[#47352E]/80 uppercase"
+            className="mx-auto mb-6 max-w-[320px] font-sans-clean text-[10px] sm:text-[11px] leading-relaxed tracking-[0.1em] text-[#4E3130]/80 uppercase"
           >
             {config.invitationLine}
           </p>
@@ -288,26 +272,26 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
             className="mx-auto mb-6 flex items-center justify-center gap-3"
           >
             <span data-dline="l" className="h-px w-12 bg-[#D5C0A0]" />
-            <span data-gem className="h-1.5 w-1.5 bg-[#B84F2B]/70" />
+            <span data-gem className="h-1.5 w-1.5 bg-[#632C2F]/70" />
             <span data-dline="r" className="h-px w-12 bg-[#D5C0A0]" />
           </div>
 
           {/* 6. Wedding Date & Venue */}
           <div ref={dateVenueRef} className="space-y-1">
-            <p className="font-sans-clean text-[11px] tracking-[0.24em] uppercase text-[#963C23] font-medium">
+            <p className="font-sans-clean text-[11px] tracking-[0.24em] uppercase text-[#4E2124] font-medium">
               {config.displayDate.dayOfWeek}
             </p>
-            <p className="font-editorial text-xl sm:text-2xl tracking-[0.06em] text-[#47352E]">
+            <p className="font-editorial text-xl sm:text-2xl tracking-[0.06em] text-[#4E3130]">
               {config.displayDate.dateText}
             </p>
-            <p className="font-sans-clean text-[11px] tracking-[0.2em] uppercase text-[#47352E]/75">
+            <p className="font-sans-clean text-[11px] tracking-[0.2em] uppercase text-[#4E3130]/75">
               {config.displayDate.timeText} &middot; {config.venue.name}
             </p>
           </div>
 
           {/* Blessing Quote */}
           <div ref={quoteRef} className="mt-8 max-w-[260px] mx-auto">
-            <p className="font-editorial italic text-[13px] leading-relaxed text-[#47352E]/85">
+            <p className="font-editorial italic text-[13px] leading-relaxed text-[#4E3130]/85">
               {config.blessingQuote.text}
             </p>
             <p className="mt-2 font-sans-clean text-[9px] tracking-[0.24em] uppercase text-[#B49A64]">
@@ -318,7 +302,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
           {/* Subtle Scroll Indicator on Arrival */}
           <div
             ref={scrollHintRef}
-            className="mt-9 flex flex-col items-center gap-1 text-[#963C23]/75"
+            className="mt-9 flex flex-col items-center gap-1 text-[#4E2124]/75"
           >
             <span className="font-sans-clean text-[9px] tracking-[0.26em] uppercase">
               Scroll to explore

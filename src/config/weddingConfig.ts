@@ -1,6 +1,7 @@
 import premierBanquetingImg from '../assets/premier-banqueting.webp';
 import couplePortraitImg from '../assets/couple-portrait.png';
-import coupleHandsImg from '../assets/couple-hands.png';
+import coupleSittingImg from '../assets/couple-sitting.jpg';
+import coupleLookingImg from '../assets/couple-looking.jpg';
 import weddingSong from '../assets/leberch-soft-589816.mp3';
 
 export interface WeddingEvent {
@@ -85,7 +86,7 @@ export const weddingConfig: WeddingConfig = {
     initials: 'O | W',
   },
   familyIntro: 'TOGETHER WITH THEIR FAMILIES',
-  invitationLine: 'Mr & Mrs Aamir Hameed cordially invite you for the reception ceremony',
+  invitationLine: 'Mr Aamir Hameed and Mrs Fozia Aamir cordially invite you for the reception ceremony',
   weddingDate: '2027-03-29T14:00:00',
   displayDate: {
     dayOfWeek: 'Monday',
@@ -121,13 +122,13 @@ export const weddingConfig: WeddingConfig = {
     },
   ],
   dressCode: {
-    title: 'Warm Editorial Palette',
+    title: 'Burgundy & Gold Palette',
     description:
-      'We’d love to see you in warm, elegant tones inspired by terracotta, sunlit champagne, and soft ivory.',
+      'We’d love to see you in warm, elegant tones inspired by deep burgundy, warm antique gold, champagne, and soft ivory.',
     swatches: [
-      { name: 'Deep Rust', hex: '#963C23' },
-      { name: 'Terracotta', hex: '#B84F2B' },
-      { name: 'Dusty Rose', hex: '#C98F86' },
+      { name: 'Deep Wine', hex: '#4E2124' },
+      { name: 'Burgundy', hex: '#632C2F' },
+      { name: 'Muted Mauve', hex: '#B88682' },
       { name: 'Champagne', hex: '#D5C0A0' },
       { name: 'Warm Cream', hex: '#F6EBDD' },
     ],
@@ -141,10 +142,17 @@ export const weddingConfig: WeddingConfig = {
       aspect: 'landscape',
     },
     {
-      id: 'henna-rings',
-      src: coupleHandsImg,
-      alt: "The couple's henna-decorated hands and wedding rings",
-      caption: 'Little details, forever memories',
+      id: 'couple-sitting',
+      src: coupleSittingImg,
+      alt: 'The couple seated together smiling',
+      caption: 'Joyful beginnings',
+      aspect: 'landscape',
+    },
+    {
+      id: 'couple-looking',
+      src: coupleLookingImg,
+      alt: 'The couple smiling at each other',
+      caption: 'Forever starts here',
       aspect: 'portrait',
     },
   ],

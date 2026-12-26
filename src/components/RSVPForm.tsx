@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, AlertCircle } from 'lucide-react';
 import { InvitationCard } from './InvitationCard';
-import { WaxSeal } from './WaxSeal';
+import { FlowerWaxSeal } from './WaxSeal';
 import type { WeddingConfig } from '../config/weddingConfig';
 
 interface RSVPFormProps {
@@ -15,13 +15,12 @@ interface RSVPSubmission {
   phone: string;
   attending: 'accept' | 'decline';
   guests: number;
-  message: string;
   submittedAt: string;
 }
 
 const STORAGE_KEY = 'wedding_rsvp_submission_v2';
 
-export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
+export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp }) => {
   const shouldReduceMotion = useReducedMotion();
   const formRef = useRef<HTMLFormElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -32,7 +31,6 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
   const [phone, setPhone] = useState('');
   const [attending, setAttending] = useState<'accept' | 'decline'>('accept');
   const [guests, setGuests] = useState(1);
-  const [message, setMessage] = useState('');
 
   const [nameInvalid, setNameInvalid] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -92,7 +90,6 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
       phone: phone.trim(),
       attending,
       guests: attending === 'accept' ? guests : 0,
-      message: message.trim(),
       submittedAt: new Date().toISOString(),
     };
 
@@ -166,18 +163,18 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
     >
       {/* Editorial RSVP Header */}
       <div className="mb-8">
-        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#47352E]/75 mb-2">
+        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E3130]/75 mb-2">
           PLEASE
         </p>
         <h2
-          className="font-display text-5xl sm:text-6xl leading-[0.88] tracking-[0.14em] text-[#963C23] uppercase"
+          className="font-display text-5xl sm:text-6xl leading-[0.88] tracking-[0.14em] text-[#4E2124] uppercase"
           aria-label="RSVP"
         >
           RS
           <br />
           VP
         </h2>
-        <p className="mt-4 font-sans-clean text-[11px] tracking-[0.24em] uppercase text-[#47352E]/80">
+        <p className="mt-4 font-sans-clean text-[11px] tracking-[0.24em] uppercase text-[#4E3130]/80">
           {rsvp.deadline}
         </p>
       </div>
@@ -192,18 +189,14 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
           aria-live="polite"
         >
           <div className="flex justify-center mb-4">
-            <WaxSeal
-              initials={coupleInitials.replace(/\s*\|\s*/, '&')}
-              size="sm"
-              interactive={false}
-            />
+            <FlowerWaxSeal className="w-[56px] h-[56px]" />
           </div>
-          <h3 className="font-display text-2xl tracking-[0.1em] uppercase text-[#47352E]">
+          <h3 className="font-display text-2xl tracking-[0.1em] uppercase text-[#4E3130]">
             {submittedRecord.attending === 'accept'
               ? 'We Are Overjoyed!'
               : 'With Warmest Thanks'}
           </h3>
-          <p className="mt-2 font-editorial italic text-sm text-[#47352E]/85 leading-relaxed">
+          <p className="mt-2 font-editorial italic text-sm text-[#4E3130]/85 leading-relaxed">
             {submittedRecord.attending === 'accept'
               ? `Thank you, ${submittedRecord.name}. We have reserved ${
                   submittedRecord.guests
@@ -218,10 +211,9 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               setPhone(submittedRecord.phone);
               setAttending(submittedRecord.attending);
               setGuests(submittedRecord.guests || 1);
-              setMessage(submittedRecord.message);
               setSubmittedRecord(null);
             }}
-            className="mt-5 font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#B84F2B] underline underline-offset-4 hover:text-[#963C23] cursor-pointer"
+            className="mt-5 font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#632C2F] underline underline-offset-4 hover:text-[#4E2124] cursor-pointer"
           >
             Update Response
           </button>
@@ -237,9 +229,9 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
           <div>
             <label
               htmlFor="rsvp-name"
-              className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-1.5"
+              className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#4E3130]/80 mb-1.5"
             >
-              Guest Name <span className="text-[#B84F2B]">*</span>
+              Guest Name <span className="text-[#632C2F]">*</span>
             </label>
             <input
               ref={nameInputRef}
@@ -253,13 +245,13 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               onChange={(e) => setName(e.target.value)}
               aria-invalid={nameInvalid ? 'true' : 'false'}
               aria-describedby={nameInvalid ? nameErrorId : undefined}
-              className={`rsvp-input w-full border bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] placeholder:text-[#47352E]/40 focus:outline-none focus:border-[#B84F2B] transition-colors ${
-                nameInvalid ? 'user-invalid-fallback border-[#963C23]' : 'border-[#D5C0A0]'
+              className={`rsvp-input w-full border bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#4E3130] placeholder:text-[#4E3130]/40 focus:outline-none focus:border-[#632C2F] transition-colors ${
+                nameInvalid ? 'user-invalid-fallback border-[#4E2124]' : 'border-[#D5C0A0]'
               }`}
             />
             <div
               id={nameErrorId}
-              className="error-msg items-center gap-1.5 mt-1.5 text-xs text-[#963C23]"
+              className="error-msg items-center gap-1.5 mt-1.5 text-xs text-[#4E2124]"
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Please enter your full name.</span>
@@ -270,9 +262,9 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
           <div>
             <label
               htmlFor="rsvp-phone"
-              className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-1.5"
+              className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#4E3130]/80 mb-1.5"
             >
-              Phone Number <span className="text-[#47352E]/45">(Optional)</span>
+              Phone Number <span className="text-[#4E3130]/45">(Optional)</span>
             </label>
             <input
               id="rsvp-phone"
@@ -282,13 +274,13 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               placeholder="(555) 000-0000"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] placeholder:text-[#47352E]/40 focus:outline-none focus:border-[#B84F2B] transition-colors"
+              className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#4E3130] placeholder:text-[#4E3130]/40 focus:outline-none focus:border-[#632C2F] transition-colors"
             />
           </div>
 
           {/* Attendance Choice */}
           <fieldset>
-            <legend className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-2">
+            <legend className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#4E3130]/80 mb-2">
               Will You Attend?
             </legend>
             <div className="grid grid-cols-2 gap-2.5">
@@ -298,8 +290,8 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
                 aria-pressed={attending === 'accept'}
                 className={`flex items-center justify-center gap-1.5 py-2.5 px-2 border font-sans-clean text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
                   attending === 'accept'
-                    ? 'border-[#B84F2B] bg-[#B84F2B] text-[#FFF9F1]'
-                    : 'border-[#D5C0A0] bg-[#FFF9F1] text-[#47352E] hover:border-[#B84F2B]'
+                    ? 'border-[#632C2F] bg-[#632C2F] text-[#FFF9F1]'
+                    : 'border-[#D5C0A0] bg-[#FFF9F1] text-[#4E3130] hover:border-[#632C2F]'
                 }`}
               >
                 {attending === 'accept' && <Check className="w-3 h-3" aria-hidden="true" />}
@@ -312,8 +304,8 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
                 aria-pressed={attending === 'decline'}
                 className={`flex items-center justify-center gap-1.5 py-2.5 px-2 border font-sans-clean text-[10px] tracking-[0.16em] uppercase transition-colors cursor-pointer ${
                   attending === 'decline'
-                    ? 'border-[#47352E] bg-[#47352E] text-[#FFF9F1]'
-                    : 'border-[#D5C0A0] bg-[#FFF9F1] text-[#47352E] hover:border-[#47352E]'
+                    ? 'border-[#4E3130] bg-[#4E3130] text-[#FFF9F1]'
+                    : 'border-[#D5C0A0] bg-[#FFF9F1] text-[#4E3130] hover:border-[#4E3130]'
                 }`}
               >
                 {attending === 'decline' && <Check className="w-3 h-3" aria-hidden="true" />}
@@ -328,7 +320,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
               <div>
                 <label
                   htmlFor="rsvp-guests"
-                  className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-1.5"
+                  className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#4E3130]/80 mb-1.5"
                 >
                   Number of Guests
                 </label>
@@ -337,7 +329,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
                   name="guests"
                   value={guests}
                   onChange={(e) => setGuests(Number(e.target.value))}
-                  className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] focus:outline-none focus:border-[#B84F2B]"
+                  className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#4E3130] focus:outline-none focus:border-[#632C2F]"
                 >
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <option key={n} value={n}>
@@ -349,27 +341,8 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
             </div>
           )}
 
-          {/* Message to the Couple */}
-          <div>
-            <label
-              htmlFor="rsvp-message"
-              className="block font-sans-clean text-[10px] tracking-[0.22em] uppercase text-[#47352E]/80 mb-1.5"
-            >
-              Note to the Couple <span className="text-[#47352E]/45">(Optional)</span>
-            </label>
-            <textarea
-              id="rsvp-message"
-              name="message"
-              rows={3}
-              placeholder="A warm wish for the couple..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full border border-[#D5C0A0] bg-[#FFF9F1] px-3.5 py-2.5 font-sans-clean text-sm text-[#47352E] placeholder:text-[#47352E]/40 focus:outline-none focus:border-[#B84F2B] resize-none"
-            />
-          </div>
-
           {submitError && (
-            <p role="alert" className="text-xs text-[#963C23] text-center">
+            <p role="alert" className="text-xs text-[#4E2124] text-center">
               {submitError}
             </p>
           )}
@@ -377,7 +350,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#B84F2B] hover:bg-[#963C23] disabled:opacity-60 text-[#FFF9F1] py-3.5 px-6 font-sans-clean text-[11px] tracking-[0.26em] uppercase transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#47352E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF9F1]"
+            className="w-full bg-[#632C2F] hover:bg-[#4E2124] disabled:opacity-60 text-[#FFF9F1] py-3.5 px-6 font-sans-clean text-[11px] tracking-[0.26em] uppercase transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4E3130] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF9F1]"
           >
             {isSubmitting ? 'Sending Response...' : 'Send RSVP'}
           </button>
@@ -386,10 +359,10 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp, coupleInitials }) => {
 
       {/* Direct Contact Footer */}
       <div className="mt-8 pt-6 border-t border-[#D5C0A0]/60 text-center space-y-1">
-        <p className="font-sans-clean text-[10px] tracking-[0.2em] uppercase text-[#47352E]/70">
+        <p className="font-sans-clean text-[10px] tracking-[0.2em] uppercase text-[#4E3130]/70">
           {rsvp.contactEmail}
         </p>
-        <p className="font-sans-clean text-[10px] tracking-[0.2em] text-[#47352E]/65">
+        <p className="font-sans-clean text-[10px] tracking-[0.2em] text-[#4E3130]/65">
           {rsvp.contactPhone}
         </p>
       </div>

@@ -161,15 +161,15 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, visible, audioU
     <div
       className={
         visible
-          ? 'fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-[#D5C0A0] bg-[#FFF9F1]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(71,53,46,0.16)] backdrop-blur-sm'
+          ? 'fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-[#D5C0A0] bg-[#FFF9F1]/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(78,49,48,0.16)] backdrop-blur-sm'
           : 'hidden'
       }
       role="region"
       aria-label="Background music controls"
       aria-hidden={!visible}
     >
-      <Music className="w-3.5 h-3.5 text-[#B84F2B]" aria-hidden="true" />
-      <span className="hidden sm:inline font-sans-clean text-[10px] tracking-[0.14em] uppercase text-[#47352E]/80 pr-1">
+      <Music className="w-3.5 h-3.5 text-[#632C2F]" aria-hidden="true" />
+      <span className="hidden sm:inline font-sans-clean text-[10px] tracking-[0.14em] uppercase text-[#4E3130]/80 pr-1">
         {title}
       </span>
 
@@ -177,7 +177,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, visible, audioU
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Pause music' : 'Play music'}
-        className="flex h-7 w-7 items-center justify-center rounded-full bg-[#B84F2B] text-[#FFF9F1] hover:bg-[#963C23] transition-colors cursor-pointer"
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-[#632C2F] text-[#FFF9F1] hover:bg-[#4E2124] transition-colors cursor-pointer"
       >
         {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
       </button>
@@ -187,7 +187,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ title, visible, audioU
           type="button"
           onClick={() => setIsMuted((m) => !m)}
           aria-label={isMuted ? 'Unmute music' : 'Mute music'}
-          className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D5C0A0] text-[#47352E] hover:border-[#B84F2B] transition-colors cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D5C0A0] text-[#4E3130] hover:border-[#632C2F] transition-colors cursor-pointer"
         >
           {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
         </button>

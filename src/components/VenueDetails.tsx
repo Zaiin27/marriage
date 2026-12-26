@@ -24,10 +24,10 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#963C23] mb-2">
+        <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E2124] mb-2">
           THE VENUE
         </p>
-        <h2 className="font-display text-3xl sm:text-4xl tracking-[0.16em] uppercase text-[#47352E] mb-7">
+        <h2 className="font-display text-3xl sm:text-4xl tracking-[0.16em] uppercase text-[#4E3130] mb-7">
           DETAILS
         </h2>
 
@@ -46,11 +46,11 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
 
         {/* Location Details */}
         <div className="space-y-2">
-          <h3 className="font-display text-2xl tracking-[0.1em] uppercase text-[#47352E] pt-1">
+          <h3 className="font-display text-2xl tracking-[0.1em] uppercase text-[#4E3130] pt-1">
             {venue.name}
           </h3>
 
-          <address className="not-italic font-sans-clean text-xs leading-relaxed text-[#47352E]/80">
+          <address className="not-italic font-sans-clean text-xs leading-relaxed text-[#4E3130]/80">
             {venue.addressLines.map((line, i) => (
               <span key={i} className="block">
                 {line}
@@ -58,7 +58,7 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
             ))}
           </address>
 
-          <p className="pt-2 font-editorial italic text-sm text-[#47352E]/85">
+          <p className="pt-2 font-editorial italic text-sm text-[#4E3130]/85">
             {venue.dateTimeLabel}
           </p>
         </div>
@@ -69,7 +69,7 @@ export const VenueDetails: React.FC<VenueDetailsProps> = ({ venue }) => {
             href={venue.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 border border-[#B84F2B] bg-[#B84F2B] px-6 py-3 font-sans-clean text-[11px] tracking-[0.22em] uppercase text-[#FFF9F1] transition-colors hover:bg-[#963C23] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#47352E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF9F1]"
+            className="inline-flex items-center justify-center gap-2 border border-[#632C2F] bg-[#632C2F] px-6 py-3 font-sans-clean text-[11px] tracking-[0.22em] uppercase text-[#FFF9F1] transition-colors hover:bg-[#4E2124] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4E3130] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF9F1]"
           >
             <span>Open in Google Maps</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

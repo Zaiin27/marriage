@@ -80,7 +80,7 @@ export function App() {
                 key={link.href}
                 href={link.href}
                 tabIndex={isArrived ? 0 : -1}
-                className="font-sans-clean text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-[#47352E]/80 hover:text-[#B84F2B] transition-colors"
+                className="font-sans-clean text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-[#4E3130]/80 hover:text-[#632C2F] transition-colors"
               >
                 {link.label}
               </a>

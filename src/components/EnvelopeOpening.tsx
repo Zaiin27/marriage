@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import bismillahImage from '../assets/bismillah.png';
 import { FloralDecoration } from './FloralDecoration';
-import { WaxSeal } from './WaxSeal';
+import { FlowerWaxSeal  } from './WaxSeal';
 
 interface EnvelopeOpeningProps {
   coupleInitials: string;
@@ -40,7 +40,6 @@ const DUST = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
-  coupleInitials,
   partner1,
   partner2,
   onOpenStart,
@@ -73,8 +72,6 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
   const morphRef = useRef<HTMLDivElement>(null);
   const stopParallaxRef = useRef<() => void>(() => {});
 
-  const monogram = coupleInitials.replace(/\s*\|\s*/, '&');
-
   /* ---------- Initial hidden states + idle "tap me" hint ---------- */
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -101,7 +98,6 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       gsap.set(q('[data-morph-shine]'), { opacity: 0 });
       gsap.set(cardRef.current, { transformOrigin: '50% 100%' });
       gsap.set(q('[data-dust]'), { opacity: 0 });
-      gsap.set(q('[data-medal]'), { scale: 0.6, rotate: -40 });
       gsap.set(q('[data-dline="l"]'), { scaleX: 0, transformOrigin: '100% 50%' });
       gsap.set(q('[data-dline="r"]'), { scaleX: 0, transformOrigin: '0% 50%' });
       gsap.set(q('[data-gem]'), { scale: 0, rotation: 45 });
@@ -406,8 +402,6 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.14 },
       2.5
     );
-    // medallion pops in with a little spin
-    tl.to(q('[data-medal]'), { scale: 1, rotate: 0, duration: 0.9, ease: 'back.out(1.8)' }, 2.5);
     // ornament divider grows from the centre
     tl.to(q('[data-gem]'), { scale: 1, duration: 0.6, ease: 'back.out(2.5)' }, 3.6);
     tl.to(q('[data-dline]'), { scaleX: 1, duration: 0.7, ease: 'power2.out' }, 3.7);
@@ -564,7 +558,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       <div
         ref={morphRef}
         aria-hidden="true"
-        className="absolute left-0 top-0 z-[90] overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_18px_46px_-14px_rgba(71,53,46,0.2)] pointer-events-none will-change-transform"
+        className="absolute left-0 top-0 z-[90] overflow-hidden bg-[#FFF9F1] paper-grain border border-[#D5C0A0]/70 shadow-[0_18px_46px_-14px_rgba(78,49,48,0.2)] pointer-events-none will-change-transform"
         style={{ visibility: 'hidden' }}
       >
         <div
@@ -576,7 +570,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       {/* Idle float wrapper (CSS float only — never carries GSAP scale) */}
       <div
         ref={floatWrapperRef}
-        className={`relative w-[min(86vw,350px)] sm:w-[375px] aspect-[9/14] ${
+        className={`relative w-[min(92vw,395px)] sm:w-[415px] aspect-[10/9] ${
           !isOpening ? 'animate-gentle-float' : ''
         }`}
       >
@@ -590,7 +584,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                 type="button"
                 onClick={handleOpen}
                 aria-label={`Tap to open wedding invitation for ${partner1} and ${partner2}`}
-                className="group absolute inset-0 z-[70] cursor-pointer rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#47352E] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5D2BA]"
+                className="group absolute inset-0 z-[70] cursor-pointer rounded-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4E3130] focus-visible:ring-offset-4 focus-visible:ring-offset-[#E5D2BA]"
               />
             )}
 
@@ -598,7 +592,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
             <div
               ref={backWallRef}
               aria-hidden="true"
-              className="absolute inset-0 z-[10] rounded-[4px] bg-[#8E3519] paper-grain shadow-[0_24px_60px_-15px_rgba(62,25,12,0.48),0_4px_16px_rgba(62,25,12,0.22)]"
+              className="absolute inset-0 z-[10] rounded-[14px] bg-[#492023] paper-grain ring-1 ring-[#D4B475]/55 shadow-[0_28px_68px_-14px_rgba(60,24,26,0.52),0_6px_22px_rgba(60,24,26,0.24)]"
             />
 
             {/* z-12 · Warm light that spills out when the flap opens */}
@@ -616,14 +610,14 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
             <div
               ref={cardShadowRef}
               aria-hidden="true"
-              className="absolute inset-x-7 top-10 bottom-2 z-[19] rounded-[2px] bg-[#3E190C]/45 blur-2xl pointer-events-none"
+              className="absolute inset-x-7 top-10 bottom-2 z-[19] rounded-[2px] bg-[#3B181A]/45 blur-2xl pointer-events-none"
             />
 
             {/* z-20 · Invitation card (rises behind the front pocket, then comes to front) */}
             <div
               ref={cardRef}
               aria-hidden="true"
-              className="absolute inset-x-3.5 top-6 bottom-5 z-[20] rounded-[2px] bg-[#FFF9F1] paper-grain border border-[#D5C0A0] shadow-[0_14px_34px_0px_rgba(62,25,12,0.22)] flex flex-col items-center justify-center px-6 text-center overflow-hidden will-change-transform"
+              className="absolute inset-x-3.5 top-6 bottom-5 z-[20] rounded-[2px] bg-[#FFF9F1] paper-grain border border-[#D5C0A0] shadow-[0_14px_34px_0px_rgba(60,24,26,0.22)] flex flex-col items-center justify-center px-6 text-center overflow-hidden will-change-transform"
             >
               {/* double frame: faint static outer + gold inner that draws itself */}
               <div data-card-deco className="absolute inset-1.5 border border-[#B49A64]/25 pointer-events-none" />
@@ -642,21 +636,55 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
               </div>
 
               <div data-content className="relative z-10 flex flex-col items-center">
-              {/* monogram medallion */}
+              {/* Ornamental gold flourish */}
               <div
                 data-fade
-                data-medal
-                className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#B49A64]/70"
+                aria-hidden="true"
+                className="relative z-10 mb-5 flex items-center justify-center gap-2.5 text-[#B49A64]"
               >
-                <div className="absolute inset-[3px] rounded-full border border-[#B49A64]/30" />
-                <span className="font-display text-[13px] tracking-[0.1em] text-[#8E3519]">
-                  {monogram}
-                </span>
+                <span className="h-px w-8 bg-gradient-to-l from-[#B49A64]/80 to-transparent" />
+                <svg
+                  width="36"
+                  height="22"
+                  viewBox="0 0 36 22"
+                  fill="none"
+                  className="shrink-0 opacity-90"
+                >
+                  <path
+                    d="M18 1.5L21 7.5L18 13.5L15 7.5L18 1.5Z"
+                    fill="#B49A64"
+                    fillOpacity="0.85"
+                  />
+                  <path
+                    d="M18 13.5C15 17 10.5 18.5 5 18C8.5 15.5 12 14.5 18 13.5Z"
+                    fill="#B49A64"
+                    fillOpacity="0.55"
+                  />
+                  <path
+                    d="M18 13.5C21 17 25.5 18.5 31 18C27.5 15.5 24 14.5 18 13.5Z"
+                    fill="#B49A64"
+                    fillOpacity="0.55"
+                  />
+                  <path
+                    d="M18 13.5C13.5 12 9 9.5 6 5C10.5 7 14 9 18 13.5Z"
+                    stroke="#B49A64"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.7"
+                  />
+                  <path
+                    d="M18 13.5C22.5 12 27 9.5 30 5C25.5 7 22 9 18 13.5Z"
+                    stroke="#B49A64"
+                    strokeWidth="0.9"
+                    strokeOpacity="0.7"
+                  />
+                  <circle cx="18" cy="18.5" r="1.4" fill="#632C2F" fillOpacity="0.85" />
+                </svg>
+                <span className="h-px w-8 bg-gradient-to-r from-[#B49A64]/80 to-transparent" />
               </div>
 
               <p
                 data-fade
-                className="relative z-10 mb-4 font-display italic text-[13px] leading-snug text-[#47352E]/75"
+                className="relative z-10 mb-4 font-display italic text-[13px] leading-snug text-[#4E3130]/75"
               >
                 {eyebrow}
               </p>
@@ -675,13 +703,13 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
               {/* ornament divider */}
               <div className="relative z-10 mt-5 mb-3 flex items-center gap-2">
                 <span data-dline="l" className="h-px w-10 bg-[#B49A64]/60" />
-                <span data-gem className="h-1.5 w-1.5 bg-[#B84F2B]" />
+                <span data-gem className="h-1.5 w-1.5 bg-[#632C2F]" />
                 <span data-dline="r" className="h-px w-10 bg-[#B49A64]/60" />
               </div>
 
               <p
                 data-fade
-                className="relative z-10 max-w-[260px] font-display italic text-[11px] leading-snug text-[#47352E]/75"
+                className="relative z-10 max-w-[260px] font-display italic text-[11px] leading-snug text-[#4E3130]/75"
               >
                 {subtitle}
               </p>
@@ -689,87 +717,149 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
               </div>
             </div>
 
-            {/* z-30 · Left & right folds */}
+            {/* z-30 · Curved couture side folds */}
             <div
               ref={sideFoldsRef}
               aria-hidden="true"
-              className="absolute inset-0 z-[30] rounded-[4px] overflow-hidden pointer-events-none"
+              className="absolute inset-0 z-[30] rounded-[14px] overflow-hidden pointer-events-none"
             >
               <svg viewBox="0 0 360 560" preserveAspectRatio="none" className="w-full h-full">
                 <defs>
                   <linearGradient id="leftFoldGrad" x1="0%" y1="0%" x2="100%" y2="50%">
-                    <stop offset="0%" stopColor="#B84F2B" />
-                    <stop offset="100%" stopColor="#9E3C1D" />
+                    <stop offset="0%" stopColor="#6E3337" />
+                    <stop offset="100%" stopColor="#522326" />
                   </linearGradient>
                   <linearGradient id="rightFoldGrad" x1="100%" y1="0%" x2="0%" y2="50%">
-                    <stop offset="0%" stopColor="#B44B27" />
-                    <stop offset="100%" stopColor="#98381A" />
+                    <stop offset="0%" stopColor="#72363A" />
+                    <stop offset="100%" stopColor="#4F2124" />
                   </linearGradient>
                 </defs>
-                <polygon points="0,0 184,280 0,560" fill="url(#leftFoldGrad)" />
-                <polygon points="360,0 176,280 360,560" fill="url(#rightFoldGrad)" />
+                <path
+                  d="M0,0 C82,135 138,225 186,282 C138,340 82,425 0,560 Z"
+                  fill="url(#leftFoldGrad)"
+                />
+                <path
+                  d="M0,0 C82,135 138,225 186,282 C138,340 82,425 0,560"
+                  fill="none"
+                  stroke="#D4B475"
+                  strokeOpacity="0.28"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M360,0 C278,135 222,225 174,282 C222,340 278,425 360,560 Z"
+                  fill="url(#rightFoldGrad)"
+                />
+                <path
+                  d="M360,0 C278,135 222,225 174,282 C222,340 278,425 360,560"
+                  fill="none"
+                  stroke="#D4B475"
+                  strokeOpacity="0.28"
+                  strokeWidth="1.2"
+                />
               </svg>
             </div>
 
-            {/* z-40 · Front pocket + corner floral (stays in front of the emerging card) */}
+            {/* z-40 · Sculpted couture front pocket + corner floral */}
             <div
               ref={frontPocketRef}
               aria-hidden="true"
-              className="absolute inset-0 z-[40] rounded-[4px] overflow-hidden pointer-events-none"
+              className="absolute inset-0 z-[40] rounded-[14px] overflow-hidden pointer-events-none"
             >
               <svg viewBox="0 0 360 560" preserveAspectRatio="none" className="w-full h-full">
                 <defs>
                   <linearGradient id="bottomPocketGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#BC532F" />
-                    <stop offset="100%" stopColor="#9A3B1D" />
+                    <stop offset="0%" stopColor="#7C3B3F" />
+                    <stop offset="55%" stopColor="#632C2F" />
+                    <stop offset="100%" stopColor="#4F2124" />
                   </linearGradient>
                   <filter id="pocketShadow" x="-10%" y="-10%" width="120%" height="120%">
-                    <feDropShadow dx="0" dy="-3" stdDeviation="4" floodColor="#3A1206" floodOpacity="0.34" />
+                    <feDropShadow dx="0" dy="-4" stdDeviation="6" floodColor="#351416" floodOpacity="0.42" />
                   </filter>
                 </defs>
-                <polygon
-                  points="0,560 180,256 360,560"
+                {/* Graceful ogee curved pocket */}
+                <path
+                  d="M0,560 C58,420 124,316 180,256 C236,316 302,420 360,560 Z"
                   fill="url(#bottomPocketGrad)"
                   filter="url(#pocketShadow)"
                 />
+                {/* Double antique gold foil piping */}
+                <path
+                  d="M0,560 C58,420 124,316 180,256 C236,316 302,420 360,560"
+                  fill="none"
+                  stroke="#D4B475"
+                  strokeOpacity="0.62"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M14,560 C68,434 128,334 180,276 C232,334 292,434 346,560"
+                  fill="none"
+                  stroke="#D4B475"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.9"
+                />
               </svg>
-              <FloralDecoration corner="bottom-left" surface="terracotta" size="lg" />
+              <FloralDecoration corner="bottom-left" surface="terracotta" size="md" />
             </div>
 
-            {/* z-50 closed → z-15 open · Top flap */}
+            {/* z-50 closed → z-15 open · Couture curved top flap */}
             <div
               ref={flapRef}
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-[54%] z-[50] pointer-events-none will-change-transform"
               style={{ transformStyle: 'preserve-3d', transformOrigin: 'top center' }}
             >
-              {/* outer terracotta face (carries the upper-right floral so it opens with the flap) */}
+              {/* outer burgundy face with curved flap & double gold foil border */}
               <div
-                className="absolute inset-0 overflow-hidden rounded-t-[4px]"
+                className="absolute inset-0 overflow-hidden rounded-t-[14px]"
                 style={{ backfaceVisibility: 'hidden' }}
               >
                 <svg
                   viewBox="0 0 360 302"
                   preserveAspectRatio="none"
-                  className="w-full h-full drop-shadow-[0_10px_16px_rgba(45,14,5,0.34)]"
+                  className="w-full h-full drop-shadow-[0_12px_18px_rgba(55,22,24,0.4)]"
                 >
                   <defs>
                     <linearGradient id="topFlapOuterGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                      <stop offset="0%" stopColor="#C15632" />
-                      <stop offset="70%" stopColor="#B14725" />
-                      <stop offset="100%" stopColor="#9F3D1E" />
+                      <stop offset="0%" stopColor="#844145" />
+                      <stop offset="60%" stopColor="#652D30" />
+                      <stop offset="100%" stopColor="#4D2023" />
                     </linearGradient>
                   </defs>
-                  <polygon points="0,0 360,0 180,292" fill="url(#topFlapOuterGrad)" />
-                  <polyline
-                    points="0,0 180,292 360,0"
+                  {/* Sweeping curved European couture flap */}
+                  <path
+                    d="M0,0 C55,148 124,232 180,292 C236,232 305,148 360,0 Z"
+                    fill="url(#topFlapOuterGrad)"
+                  />
+                  {/* Outer champagne-gold foil trim */}
+                  <path
+                    d="M0,0 C55,148 124,232 180,292 C236,232 305,148 360,0"
                     fill="none"
-                    stroke="#E08B67"
-                    strokeOpacity="0.24"
-                    strokeWidth="1.2"
+                    stroke="#D4B475"
+                    strokeOpacity="0.72"
+                    strokeWidth="1.6"
+                  />
+                  {/* Inner inset gold hairline trim */}
+                  <path
+                    d="M16,0 C67,134 130,214 180,270 C230,214 293,134 344,0"
+                    fill="none"
+                    stroke="#D4B475"
+                    strokeOpacity="0.34"
+                    strokeWidth="0.9"
+                  />
+                  {/* Delicate gold crest jewel along the top center */}
+                  <path
+                    d="M150,18 L170,18 M190,18 L210,18"
+                    stroke="#D4B475"
+                    strokeOpacity="0.55"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M180,10 L185,18 L180,26 L175,18 Z"
+                    fill="#D4B475"
+                    fillOpacity="0.82"
                   />
                 </svg>
-                <FloralDecoration corner="top-right" surface="terracotta" size="lg" />
+                <FloralDecoration corner="top-right" surface="terracotta" size="md" />
               </div>
 
               {/* inner liner face.
@@ -783,11 +873,11 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                 <svg
                   viewBox="0 0 360 302"
                   preserveAspectRatio="none"
-                  className="w-full h-full drop-shadow-[0_-8px_16px_rgba(45,14,5,0.28)]"
+                  className="w-full h-full drop-shadow-[0_-8px_16px_rgba(55,22,24,0.28)]"
                 >
                   <defs>
                     <clipPath id="linerClip">
-                      <polygon points="0,302 360,302 180,10" />
+                      <path d="M0,302 C55,154 124,70 180,10 C236,70 305,154 360,302 Z" />
                     </clipPath>
                     {/* lit near the hinge, deeper toward the far tip */}
                     <linearGradient id="topFlapLinerGrad" x1="50%" y1="100%" x2="50%" y2="0%">
@@ -797,8 +887,8 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                     </linearGradient>
                     {/* fold crease at the hinge */}
                     <linearGradient id="linerCrease" x1="50%" y1="100%" x2="50%" y2="82%">
-                      <stop offset="0%" stopColor="#6B3418" stopOpacity="0.32" />
-                      <stop offset="100%" stopColor="#6B3418" stopOpacity="0" />
+                      <stop offset="0%" stopColor="#632C2F" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#632C2F" stopOpacity="0" />
                     </linearGradient>
                     {/* side shading so the flap reads as a folded sheet */}
                     <linearGradient id="linerSide" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -818,28 +908,35 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                   </defs>
 
                   <g clipPath="url(#linerClip)">
-                    <polygon points="0,302 360,302 180,10" fill="url(#topFlapLinerGrad)" />
-                    <polygon points="18,293 342,293 180,31" fill="url(#linerPattern)" />
-                    <polygon points="0,302 360,302 180,10" fill="url(#linerSide)" />
+                    <path
+                      d="M0,302 C55,154 124,70 180,10 C236,70 305,154 360,302 Z"
+                      fill="url(#topFlapLinerGrad)"
+                    />
+                    <path
+                      d="M16,302 C67,168 130,88 180,32 C230,88 293,168 344,302 Z"
+                      fill="url(#linerPattern)"
+                    />
+                    <path
+                      d="M0,302 C55,154 124,70 180,10 C236,70 305,154 360,302 Z"
+                      fill="url(#linerSide)"
+                    />
                     <rect x="0" y="244" width="360" height="58" fill="url(#linerCrease)" />
                   </g>
 
-                  {/* gold double border */}
-                  <polygon
-                    points="18,293 342,293 180,31"
+                  {/* gold double border following the curved couture flap */}
+                  <path
+                    d="M16,302 C67,168 130,88 180,32 C230,88 293,168 344,302"
                     fill="none"
                     stroke="#B49A64"
-                    strokeOpacity="0.6"
-                    strokeWidth="1.1"
-                    strokeLinejoin="round"
+                    strokeOpacity="0.62"
+                    strokeWidth="1.2"
                   />
-                  <polygon
-                    points="29,288 331,288 180,43"
+                  <path
+                    d="M28,302 C76,180 134,104 180,48 C226,104 284,180 332,302"
                     fill="none"
                     stroke="#B49A64"
-                    strokeOpacity="0.32"
-                    strokeWidth="0.8"
-                    strokeLinejoin="round"
+                    strokeOpacity="0.34"
+                    strokeWidth="0.85"
                   />
                   {/* small gold jewel near the tip */}
                   <path d="M180 62 L186 72 L180 82 L174 72 Z" fill="#C9A45C" fillOpacity="0.75" />
@@ -873,7 +970,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
               aria-hidden="true"
               className="absolute left-1/2 top-[51%] -translate-x-1/2 -translate-y-1/2 z-[60] pointer-events-none overflow-hidden rounded-full"
             >
-              <WaxSeal initials={monogram} size="md" />
+              <FlowerWaxSeal />
               <div
                 ref={sealShineRef}
                 className="absolute inset-0 opacity-0 bg-gradient-to-r from-transparent via-[#FFF7DF]/70 to-transparent -skew-x-12 pointer-events-none"
@@ -911,7 +1008,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
       {/* Tap instruction */}
       <p
         ref={promptRef}
-        className="mt-7 font-sans-clean text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#47352E]/85 text-center"
+        className="mt-7 font-sans-clean text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#4E3130]/85 text-center"
       >
         Tap to open your invitation
       </p>

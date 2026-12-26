@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-terracotta: #B84F2B;
-  --color-deep-rust: #963C23;
+  --color-terracotta: #632C2F;
+  --color-deep-rust: #4E2124;
   --color-warm-cream: #F6EBDD;
   --color-soft-ivory: #FFF9F1;
   --color-champagne: #D5C0A0;
-  --color-muted-rose: #C98F86;
-  --color-dark-brown: #47352E;
+  --color-muted-rose: #B88682;
+  --color-dark-brown: #4E3130;
   --color-antique-gold: #B49A64;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -49,7 +49,7 @@
 
 /* Envelope diagonal flap shadows */
 .envelope-shadow-bottom {
-  box-shadow: 0 -8px 24px rgba(45, 16, 8, 0.25);
+  box-shadow: 0 -8px 24px rgba(60, 24, 26, 0.32);
 }
 
 /* Subtle idle animations respecting prefers-reduced-motion */
@@ -121,14 +121,14 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(38, 24, 19, 0.86);
+  background-color: rgba(60, 24, 26, 0.88);
   backdrop-filter: blur(4px);
 }
 
 /* Deferred form validation styling (:user-invalid + fallback) */
 .rsvp-input:is(:user-invalid, .user-invalid-fallback) {
-  border-color: #963C23;
-  background-color: rgba(150, 60, 35, 0.05);
+  border-color: #632C2F;
+  background-color: rgba(99, 44, 47, 0.06);
 }
 
 .rsvp-input:is(:user-invalid, .user-invalid-fallback) + .error-msg {

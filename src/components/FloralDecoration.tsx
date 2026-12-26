@@ -1,6 +1,6 @@
 import React from 'react';
 import floralIvoryImg from '../assets/floral-corner-ivory.jpg';
-import floralTerracottaImg from '../assets/floral-corner-terracotta.jpg';
+import floralBurgundyImg from '../assets/floral-corner-burgundy.png';
 
 export type FloralCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type FloralSurface = 'ivory' | 'terracotta';
@@ -49,7 +49,7 @@ export const FloralDecoration: React.FC<FloralDecorationProps> = ({
   className = '',
 }) => {
   const isIvory = surface === 'ivory';
-  const src = isIvory ? floralIvoryImg : floralTerracottaImg;
+  const src = isIvory ? floralIvoryImg : floralBurgundyImg;
   const orientation = isIvory ? IVORY_ORIENTATION[corner] : TERRACOTTA_ORIENTATION[corner];
 
   return (
@@ -65,14 +65,6 @@ export const FloralDecoration: React.FC<FloralDecorationProps> = ({
         className={`w-full h-full object-contain ${orientation} ${
           isIvory ? 'mix-blend-multiply opacity-95' : 'opacity-95'
         }`}
-        style={
-          isIvory
-            ? undefined
-            : {
-                maskImage: 'radial-gradient(ellipse at 26% 74%, black 36%, transparent 70%)',
-                WebkitMaskImage: 'radial-gradient(ellipse at 26% 74%, black 36%, transparent 70%)',
-              }
-        }
       />
     </div>
   );
