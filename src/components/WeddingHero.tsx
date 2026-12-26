@@ -1,8 +1,8 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ChevronDown } from 'lucide-react';
-import couplePortrait from '../assets/couple-portrait.png';
-import coupleLooking from '../assets/couple-looking.jpg';
+import couplePortrait from '../assets/couple-portrait.webp';
+import coupleLooking from '../assets/couple-looking.webp';
 import { FloralDecoration } from './FloralDecoration';
 import type { WeddingConfig } from '../config/weddingConfig';
 
@@ -222,6 +222,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
                 alt="The couple together in their wedding attire"
                 loading="eager"
                 decoding="async"
+                fetchPriority="low"
                 className="aspect-[4/3] w-full object-cover object-[50%_34%]"
               />
             </figure>
@@ -231,6 +232,7 @@ export const WeddingHero: React.FC<WeddingHeroProps> = ({
                 alt="The couple smiling at each other"
                 loading="eager"
                 decoding="async"
+                fetchPriority="low"
                 className="aspect-[3/4] w-full object-cover object-top"
               />
             </figure>

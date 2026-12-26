@@ -1,7 +1,7 @@
-import premierBanquetingImg from '../assets/premier-banqueting.webp';
-import couplePortraitImg from '../assets/couple-portrait.png';
-import coupleSittingImg from '../assets/couple-sitting.jpg';
-import coupleLookingImg from '../assets/couple-looking.jpg';
+import premierBanquetingImg from '../assets/premier-banqueting-opt.webp';
+import couplePortraitImg from '../assets/couple-portrait.webp';
+import coupleSittingImg from '../assets/couple-sitting.webp';
+import coupleLookingImg from '../assets/couple-looking.webp';
 import weddingSong from '../assets/leberch-soft-589816.mp3';
 
 export interface WeddingEvent {

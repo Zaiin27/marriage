@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import bismillahImage from '../assets/bismillah.png';
+import bismillahImage from '../assets/bismillah.webp';
 import { FloralDecoration } from './FloralDecoration';
 import { FlowerWaxSeal  } from './WaxSeal';
 
@@ -798,7 +798,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                   strokeWidth="0.9"
                 />
               </svg>
-              <FloralDecoration corner="bottom-left" surface="terracotta" size="md" />
+              <FloralDecoration corner="bottom-left" surface="terracotta" size="md" priority />
             </div>
 
             {/* z-50 closed → z-15 open · Couture curved top flap */}
@@ -859,7 +859,7 @@ export const EnvelopeOpening: React.FC<EnvelopeOpeningProps> = ({
                     fillOpacity="0.82"
                   />
                 </svg>
-                <FloralDecoration corner="top-right" surface="terracotta" size="md" />
+                <FloralDecoration corner="top-right" surface="terracotta" size="md" priority />
               </div>
 
               {/* inner liner face.

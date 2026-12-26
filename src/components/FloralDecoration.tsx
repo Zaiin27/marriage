@@ -1,6 +1,6 @@
 import React from 'react';
-import floralIvoryImg from '../assets/floral-corner-ivory.jpg';
-import floralBurgundyImg from '../assets/floral-corner-burgundy.png';
+import floralIvoryImg from '../assets/floral-corner-ivory.webp';
+import floralBurgundyImg from '../assets/floral-corner-burgundy.webp';
 
 export type FloralCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type FloralSurface = 'ivory' | 'terracotta';
@@ -11,6 +11,7 @@ interface FloralDecorationProps {
   surface?: FloralSurface;
   size?: FloralSize;
   className?: string;
+  priority?: boolean;
 }
 
 const SIZE_CLASSES: Record<FloralSize, string> = {
@@ -47,6 +48,7 @@ export const FloralDecoration: React.FC<FloralDecorationProps> = ({
   surface = 'ivory',
   size = 'md',
   className = '',
+  priority = false,
 }) => {
   const isIvory = surface === 'ivory';
   const src = isIvory ? floralIvoryImg : floralBurgundyImg;
@@ -60,8 +62,9 @@ export const FloralDecoration: React.FC<FloralDecorationProps> = ({
       <img
         src={src}
         alt=""
-        loading="eager"
+        loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        fetchPriority={priority ? 'high' : 'low'}
         className={`w-full h-full object-contain ${orientation} ${
           isIvory ? 'mix-blend-multiply opacity-95' : 'opacity-95'
         }`}
