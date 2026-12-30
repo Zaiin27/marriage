@@ -157,7 +157,7 @@ export const weddingConfig: WeddingConfig = {
     },
   ],
   rsvp: {
-    deadline: 'By March 15, 2027',
+    deadline: 'By 1 March 2027',
     contactEmail: 'aamir.qazi@icloud.com',
     contactPhone: '0736 8600 396',
     endpointUrl:

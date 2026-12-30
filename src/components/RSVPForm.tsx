@@ -121,16 +121,36 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp }) => {
 
       const confirmation =
         typeof result === 'object' && result !== null
-          ? (result as { success?: unknown; ok?: unknown; status?: unknown })
+          ? (result as {
+              success?: unknown;
+              ok?: unknown;
+              status?: unknown;
+              result?: unknown;
+              error?: unknown;
+              message?: unknown;
+            })
           : null;
       const accepted =
         result === true ||
         confirmation?.success === true ||
         confirmation?.ok === true ||
-        confirmation?.status === 'success';
+        confirmation?.status === 'success' ||
+        confirmation?.status === 'ok' ||
+        confirmation?.result === 'success' ||
+        confirmation?.result === 'ok';
 
       if (!accepted) {
-        throw new Error('The RSVP service did not confirm this response. Please try again later.');
+        const serverDetail =
+          typeof confirmation?.error === 'string' && confirmation.error.trim()
+            ? confirmation.error.trim()
+            : typeof confirmation?.message === 'string' && confirmation.message.trim()
+              ? confirmation.message.trim()
+              : null;
+        throw new Error(
+          serverDetail
+            ? `RSVP error: ${serverDetail}`
+            : 'The RSVP service did not confirm this response. Please try again later.',
+        );
       }
 
       try {
@@ -166,13 +186,8 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ rsvp }) => {
         <p className="font-sans-clean text-[10px] tracking-[0.28em] uppercase text-[#4E3130]/75 mb-2">
           PLEASE
         </p>
-        <h2
-          className="font-display text-5xl sm:text-6xl leading-[0.88] tracking-[0.14em] text-[#4E2124] uppercase"
-          aria-label="RSVP"
-        >
-          RS
-          <br />
-          VP
+        <h2 className="font-display text-4xl sm:text-5xl leading-none tracking-[0.2em] text-[#4E2124] uppercase">
+          RSVP
         </h2>
         <p className="mt-4 font-sans-clean text-[11px] tracking-[0.24em] uppercase text-[#4E3130]/80">
           {rsvp.deadline}
